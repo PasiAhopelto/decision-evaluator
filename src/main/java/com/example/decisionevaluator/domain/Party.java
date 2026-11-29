@@ -1,38 +1,33 @@
 package com.example.decisionevaluator.domain;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.Immutable;
+
+/** Read-only: data is loaded into the database at startup, never written through JPA. */
 @Entity
+@Immutable
 @Table(name = "party")
 public class Party {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
     private String name;
 
-    /** All memberships, past and current. Managed through {@link Representative#joinParty}. */
+    /** All memberships, past and current, oldest first. */
     @OneToMany(mappedBy = "party")
-    private List<PartyMembership> memberships = new ArrayList<>();
+    @OrderBy("startDate")
+    private List<PartyMembership> memberships;
 
     protected Party() {
-    }
-
-    public Party(String name) {
-        this.name = Objects.requireNonNull(name, "name");
     }
 
     public Long getId() {
@@ -43,21 +38,13 @@ public class Party {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = Objects.requireNonNull(name, "name");
-    }
-
     public List<PartyMembership> getMemberships() {
         return Collections.unmodifiableList(memberships);
     }
 
-    void addMembership(PartyMembership membership) {
-        memberships.add(membership);
-    }
-
     @Override
     public boolean equals(Object o) {
-        return this == o || (o instanceof Party other && id != null && id.equals(other.id));
+        return this == o || (o instanceof Party other && getId() != null && getId().equals(other.getId()));
     }
 
     @Override
