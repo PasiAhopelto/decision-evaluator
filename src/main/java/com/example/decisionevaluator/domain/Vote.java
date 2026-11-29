@@ -1,7 +1,5 @@
 package com.example.decisionevaluator.domain;
 
-import java.util.Objects;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,8 +13,16 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
-/** One representative's vote on one resolution. Created via {@link Resolution#castVote}. */
+import org.hibernate.annotations.Immutable;
+
+/**
+ * One representative's vote on one resolution. Created via {@link Resolution#castVote}.
+ *
+ * <p>Votes are final once cast: there are no setters, and the entity is {@link Immutable}, so
+ * Hibernate never issues an UPDATE for it.
+ */
 @Entity
+@Immutable
 @Table(name = "vote", uniqueConstraints = @UniqueConstraint(
         name = "uq_vote_resolution_representative", columnNames = {"resolution_id", "representative_id"}))
 public class Vote {
@@ -26,15 +32,15 @@ public class Vote {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "resolution_id", nullable = false)
+    @JoinColumn(name = "resolution_id", nullable = false, updatable = false)
     private Resolution resolution;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "representative_id", nullable = false)
+    @JoinColumn(name = "representative_id", nullable = false, updatable = false)
     private Representative representative;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "vote_value", nullable = false, length = 10)
+    @Column(name = "vote_value", nullable = false, length = 10, updatable = false)
     private VoteValue value;
 
     protected Vote() {
@@ -60,11 +66,6 @@ public class Vote {
 
     public VoteValue getValue() {
         return value;
-    }
-
-    /** Changes the vote, e.g. to correct a recording error. */
-    public void setValue(VoteValue value) {
-        this.value = Objects.requireNonNull(value, "value");
     }
 
     @Override

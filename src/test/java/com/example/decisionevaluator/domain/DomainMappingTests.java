@@ -114,4 +114,22 @@ class DomainMappingTests {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("already voted");
     }
+
+    @Test
+    void votesCannotBeChanged() {
+        assertThat(Vote.class.getMethods()).noneMatch(m -> m.getName().startsWith("set"));
+
+        Representative alice = em.persist(new Representative("Alice"));
+        Resolution resolution = new Resolution("Budget 2026", null, LocalDate.of(2026, 1, 15));
+        Vote vote = resolution.castVote(alice, VoteValue.YES);
+        em.persist(resolution);
+        em.flush();
+
+        assertThatThrownBy(() -> em.getEntityManager()
+                .createQuery("UPDATE Vote v SET v.value = :value WHERE v.id = :id")
+                .setParameter("value", VoteValue.NO)
+                .setParameter("id", vote.getId())
+                .executeUpdate())
+                .isInstanceOf(RuntimeException.class);
+    }
 }
