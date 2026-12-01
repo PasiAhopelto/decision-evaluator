@@ -25,19 +25,19 @@ class DataModelSchemaTests {
 
     @BeforeEach
     void insertBaseData() {
-        jdbc.update("INSERT INTO party (name) VALUES ('Test Party')");
-        partyId = jdbc.queryForObject("SELECT id FROM party WHERE name = 'Test Party'", Long.class);
-        jdbc.update("INSERT INTO representative (name) VALUES ('Test Representative')");
-        representativeId = jdbc.queryForObject(
-                "SELECT id FROM representative WHERE name = 'Test Representative'", Long.class);
-        jdbc.update("INSERT INTO resolution (title, description, resolution_date) "
-                + "VALUES ('Test Resolution', 'Description', DATE '2026-01-15')");
-        resolutionId = jdbc.queryForObject("SELECT id FROM resolution WHERE title = 'Test Resolution'", Long.class);
+        // Ids well above the imported data (data/*.csv), which is loaded at startup.
+        partyId = 1001;
+        representativeId = 1001;
+        resolutionId = 1001;
+        jdbc.update("INSERT INTO party (id, name) VALUES (?, 'Test Party')", partyId);
+        jdbc.update("INSERT INTO representative (id, name) VALUES (?, 'Test Representative')", representativeId);
+        jdbc.update("INSERT INTO resolution (id, title, description, resolution_date) "
+                + "VALUES (?, 'Test Resolution', 'Description', DATE '2026-01-15')", resolutionId);
     }
 
     @Test
     void membershipCanBeJoinedAndResigned() {
-        jdbc.update("INSERT INTO party_membership (representative_id, party_id, start_date) VALUES (?, ?, DATE '2025-01-01')",
+        jdbc.update("INSERT INTO party_membership (id, representative_id, party_id, start_date) VALUES (1001, ?, ?, DATE '2025-01-01')",
                 representativeId, partyId);
         jdbc.update("UPDATE party_membership SET end_date = DATE '2025-12-31' WHERE representative_id = ?",
                 representativeId);
@@ -48,29 +48,29 @@ class DataModelSchemaTests {
     @Test
     void membershipCannotEndBeforeItStarts() {
         assertThatThrownBy(() -> jdbc.update(
-                "INSERT INTO party_membership (representative_id, party_id, start_date, end_date) "
-                        + "VALUES (?, ?, DATE '2025-06-01', DATE '2025-05-31')",
+                "INSERT INTO party_membership (id, representative_id, party_id, start_date, end_date) "
+                        + "VALUES (1002, ?, ?, DATE '2025-06-01', DATE '2025-05-31')",
                 representativeId, partyId))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void representativeHasOnlyOneVotePerResolution() {
-        jdbc.update("INSERT INTO vote (resolution_id, representative_id, vote_value) VALUES (?, ?, 'YES')",
+        jdbc.update("INSERT INTO vote (id, resolution_id, representative_id, vote_value) VALUES (1001, ?, ?, 'YES')",
                 resolutionId, representativeId);
         assertThatThrownBy(() -> jdbc.update(
-                "INSERT INTO vote (resolution_id, representative_id, vote_value) VALUES (?, ?, 'NO')",
+                "INSERT INTO vote (id, resolution_id, representative_id, vote_value) VALUES (1002, ?, ?, 'NO')",
                 resolutionId, representativeId))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void voteValueMustBeYesNoOrAbstain() {
-        jdbc.update("INSERT INTO vote (resolution_id, representative_id, vote_value) VALUES (?, ?, 'ABSTAIN')",
+        jdbc.update("INSERT INTO vote (id, resolution_id, representative_id, vote_value) VALUES (1003, ?, ?, 'ABSTAIN')",
                 resolutionId, representativeId);
         jdbc.update("DELETE FROM vote");
         assertThatThrownBy(() -> jdbc.update(
-                "INSERT INTO vote (resolution_id, representative_id, vote_value) VALUES (?, ?, 'MAYBE')",
+                "INSERT INTO vote (id, resolution_id, representative_id, vote_value) VALUES (1004, ?, ?, 'MAYBE')",
                 resolutionId, representativeId))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
@@ -78,14 +78,14 @@ class DataModelSchemaTests {
     @Test
     void voteMustReferenceExistingResolutionAndRepresentative() {
         assertThatThrownBy(() -> jdbc.update(
-                "INSERT INTO vote (resolution_id, representative_id, vote_value) VALUES (?, ?, 'YES')",
+                "INSERT INTO vote (id, resolution_id, representative_id, vote_value) VALUES (1005, ?, ?, 'YES')",
                 -1L, representativeId))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void partyNamesAreUnique() {
-        assertThatThrownBy(() -> jdbc.update("INSERT INTO party (name) VALUES ('Test Party')"))
+        assertThatThrownBy(() -> jdbc.update("INSERT INTO party (id, name) VALUES (1002, 'Test Party')"))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

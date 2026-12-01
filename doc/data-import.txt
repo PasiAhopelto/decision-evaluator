@@ -3,6 +3,17 @@ DATA IMPORT
 Data is loaded into the in-memory database at startup from CSV files and is
 read-only at runtime. The files are in src/main/resources/data/.
 
+How the import runs
+- CsvDataImportCallback (package dataimport) is a Flyway afterMigrate
+  callback: it runs right after Flyway has created the schema and before JPA
+  starts, so the data is in place before the application serves anything
+- Any problem in a file (wrong header, bad value, duplicate) stops startup with
+  an error naming the file and line
+- A table that already has rows is skipped, so the import is safe on a
+  persistent database; with in-memory H2 the tables are always empty at startup
+- The database does not generate ids (V3 migration); every row gets the id
+  given in its CSV file
+
 General CSV format
 - UTF-8, comma separated, one header row
 - Values containing a comma or a double quote are enclosed in double quotes;
