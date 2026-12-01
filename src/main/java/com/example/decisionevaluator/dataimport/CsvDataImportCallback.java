@@ -5,36 +5,36 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 
 import org.flywaydb.core.api.callback.Callback;
 import org.flywaydb.core.api.callback.Context;
 import org.flywaydb.core.api.callback.Event;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.stereotype.Component;
 
 import com.example.decisionevaluator.dataimport.PartyCsvReader.PartyRow;
+
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Loads the CSV files in {@code classpath:data/} into the database right after Flyway has created the
  * schema. Spring Boot registers this bean with Flyway, and JPA starts only after Flyway, so the data is
  * in place before the application serves anything. Any problem with a file stops startup.
  *
+ * <p>Writes go through a {@link JdbcTemplate} bound to Flyway's own connection, so the import runs in
+ * the same transaction as the migration callback.
+ *
  * <p>A table that already contains rows is left untouched, so the import also behaves safely on a
  * persistent database. With the in-memory H2 database the tables are always empty at startup.
  */
+@Slf4j
 @Component
 public class CsvDataImportCallback implements Callback {
 
     static final String PARTIES_CSV = "data/parties.csv";
-
-    private static final Logger log = LoggerFactory.getLogger(CsvDataImportCallback.class);
 
     @Override
     public boolean supports(Event event, Context context) {
@@ -48,9 +48,11 @@ public class CsvDataImportCallback implements Callback {
 
     @Override
     public void handle(Event event, Context context) {
+        // suppressClose = true: the connection belongs to Flyway, which closes it itself.
+        JdbcTemplate jdbc = new JdbcTemplate(new SingleConnectionDataSource(context.getConnection(), true));
         try {
-            importParties(context.getConnection());
-        } catch (SQLException e) {
+            importParties(jdbc);
+        } catch (DataAccessException e) {
             throw new CsvImportException("Importing " + PARTIES_CSV + " failed: " + e.getMessage(), e);
         }
     }
@@ -60,8 +62,8 @@ public class CsvDataImportCallback implements Callback {
         return "csv-data-import";
     }
 
-    private void importParties(Connection connection) throws SQLException {
-        if (hasRows(connection, "party")) {
+    private void importParties(JdbcTemplate jdbc) {
+        if (hasRows(jdbc, "party")) {
             log.info("Table party already has rows, skipping import of {}", PARTIES_CSV);
             return;
         }
@@ -71,22 +73,16 @@ public class CsvDataImportCallback implements Callback {
         } catch (IOException e) {
             throw new CsvImportException(PARTIES_CSV + ": could not be read: " + e.getMessage(), e);
         }
-        try (PreparedStatement insert = connection.prepareStatement("INSERT INTO party (id, name) VALUES (?, ?)")) {
-            for (PartyRow party : parties) {
-                insert.setLong(1, party.id());
-                insert.setString(2, party.name());
-                insert.addBatch();
-            }
-            insert.executeBatch();
-        }
+        jdbc.batchUpdate("INSERT INTO party (id, name) VALUES (?, ?)", parties, parties.size(),
+                (statement, party) -> {
+                    statement.setLong(1, party.id());
+                    statement.setString(2, party.name());
+                });
         log.info("Imported {} parties from {}", parties.size(), PARTIES_CSV);
     }
 
-    private static boolean hasRows(Connection connection, String table) throws SQLException {
-        try (Statement statement = connection.createStatement();
-                ResultSet rs = statement.executeQuery("SELECT 1 FROM " + table + " FETCH FIRST 1 ROWS ONLY")) {
-            return rs.next();
-        }
+    private static boolean hasRows(JdbcTemplate jdbc, String table) {
+        return !jdbc.queryForList("SELECT 1 FROM " + table + " FETCH FIRST 1 ROWS ONLY").isEmpty();
     }
 
     private static Reader open(String resource) {
