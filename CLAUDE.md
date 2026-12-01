@@ -11,6 +11,9 @@ Spring Boot 4 (Java 21, Maven) web app with an in-memory H2 database and an htmx
 
 ## Code conventions
 
+`ConventionsTests` enforces the logging, JDBC and read-only entity rules below, so breaking
+them fails the build.
+
 - Logging: use Lombok's `@Slf4j`. Do not declare loggers by hand (`LoggerFactory.getLogger`),
   and do not use `System.out`/`System.err` or `printStackTrace`.
 - Database access outside JPA: use Spring's JDBC support (`JdbcTemplate`), not raw JDBC

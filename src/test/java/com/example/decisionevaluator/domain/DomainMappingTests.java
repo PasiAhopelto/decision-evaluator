@@ -3,10 +3,7 @@ package com.example.decisionevaluator.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.lang.reflect.Modifier;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.stream.Stream;
 
 import jakarta.persistence.EntityManager;
 
@@ -22,9 +19,6 @@ import org.springframework.test.context.jdbc.Sql;
 @DataJpaTest
 @Sql("/domain-test-data.sql")
 class DomainMappingTests {
-
-    private static final List<Class<?>> ENTITIES =
-            List.of(Party.class, Representative.class, PartyMembership.class, Resolution.class, Vote.class);
 
     @Autowired
     private EntityManager em;
@@ -55,17 +49,6 @@ class DomainMappingTests {
         assertThat(budget.countVotes(VoteValue.YES)).isEqualTo(1);
         assertThat(budget.countVotes(VoteValue.ABSTAIN)).isEqualTo(1);
         assertThat(budget.voteOf(em.find(Representative.class, 2L))).map(Vote::getValue).hasValue(VoteValue.NO);
-    }
-
-    @Test
-    void entitiesExposeNoWayToModifyData() {
-        for (Class<?> entity : ENTITIES) {
-            assertThat(entity.getMethods()).as(entity.getSimpleName() + " setters")
-                    .noneMatch(m -> m.getName().startsWith("set"));
-            assertThat(entity.getConstructors()).as(entity.getSimpleName() + " public constructors").isEmpty();
-            Stream.of(entity.getDeclaredConstructors())
-                    .forEach(c -> assertThat(Modifier.isProtected(c.getModifiers())).isTrue());
-        }
     }
 
     @Test
