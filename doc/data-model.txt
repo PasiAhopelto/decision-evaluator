@@ -1,0 +1,34 @@
+DATA MODEL
+
+Tables
+- representative
+- party
+- resolution
+- vote
+
+Relationships
+- representative 
+	- can be member of a party
+	- can resign from party
+	- can join a party
+	- can have single vote per resolution
+- resolution 
+	- consists of votes
+- vote
+	- belongs exactly to one resolution
+	- is made by exactly one representative
+- party
+	- has zero or more representative as members
+
+Attributes, can also be in join tables
+- representative
+	- name
+	- start and end dates of any party memberships
+- party
+	- name
+- vote
+	- value can be yes, no or abstain
+- resolution
+	- title
+	- description
+	- date
