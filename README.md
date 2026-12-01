@@ -5,7 +5,8 @@ Empty application framework for a Spring Boot web app.
 - **Spring Boot 4.2** (Java 21, Maven)
 - **H2** in-memory database with Spring Data JPA, reachable only from the backend
   (no web console, no TCP server)
-- **Flyway** builds the schema from SQL files at every startup
+- **Flyway** builds the schema from SQL files at every startup, then the data is imported
+  from CSV files in `src/main/resources/data` (see `doc/data-import.txt`)
 - **htmx** UI (server-rendered Thymeleaf templates + htmx served as a WebJar)
 
 ## Run
@@ -31,6 +32,7 @@ src/main/java/com/example/decisionevaluator
 src/main/resources
   application.properties              H2 / JPA / Flyway / Thymeleaf config
   db/migration/                       Flyway SQL migrations (V1__init.sql, V2__..., ...)
+  data/                               CSV files imported at startup
   templates/layout.html               Base layout (loads htmx)
   templates/index.html                Home page
   templates/fragments/                HTML fragments returned to htmx requests

@@ -41,7 +41,7 @@ class DomainMappingTests {
         assertThat(alice.partyOn(LocalDate.of(2024, 12, 31))).isEmpty();
 
         assertThat(em.find(Representative.class, 3L).currentParty()).isEmpty();
-        assertThat(em.find(Party.class, 1L).getMemberships()).extracting(m -> m.getRepresentative().getName())
+        assertThat(em.find(Party.class, 101L).getMemberships()).extracting(m -> m.getRepresentative().getName())
                 .containsExactlyInAnyOrder("Alice", "Bob");
     }
 
