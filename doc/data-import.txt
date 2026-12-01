@@ -1,0 +1,17 @@
+DATA IMPORT
+
+Data is loaded into the in-memory database at startup from CSV files and is
+read-only at runtime. The files are in src/main/resources/data/.
+
+General CSV format
+- UTF-8, comma separated, one header row
+- Values containing a comma or a double quote are enclosed in double quotes;
+  a double quote inside a value is written twice ("")
+- id values are positive integers, unique within a file, and stable: other
+  files refer to rows by id
+
+Files
+- parties.csv
+	- columns: id, name
+	- name: required, unique, at most 255 characters
+	- party list is unlikely to change
