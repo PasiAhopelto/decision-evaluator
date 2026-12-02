@@ -16,6 +16,7 @@ How the import runs
 
 General CSV format
 - UTF-8, comma separated, one header row
+- Surrounding whitespace in a value is ignored
 - Values containing a comma or a double quote are enclosed in double quotes;
   a double quote inside a value is written twice ("")
 - id values are positive integers, unique within a file, and stable: other
@@ -26,3 +27,22 @@ Files
 	- columns: id, name
 	- name: required, unique, at most 255 characters
 	- party list is unlikely to change
+- representatives.csv
+	- columns: id, name
+	- name: required, at most 255 characters; need not be unique
+- resolutions.csv
+	- columns: id, title, description, date
+	- title: required, at most 255 characters
+	- description: optional (may be empty), at most 4000 characters
+	- date: yyyy-MM-dd
+- votes.csv
+	- columns: id, resolution_id, representative_id, value
+	- resolution_id, representative_id: must exist in resolutions.csv and
+	  representatives.csv
+	- value: YES, NO or ABSTAIN (case-insensitive)
+	- at most one vote per representative per resolution; a representative
+	  who did not vote simply has no row
+
+Import order: parties, representatives, resolutions, votes (votes refer to
+resolutions and representatives).
+
