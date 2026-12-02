@@ -25,7 +25,7 @@ class DomainMappingTests {
 
     @Test
     void membershipHistoryIsReadFromDatabase() {
-        Representative alice = em.find(Representative.class, 1L);
+        Representative alice = em.find(Representative.class, 101L);
 
         assertThat(alice.getMemberships()).extracting(m -> m.getParty().getName())
                 .containsExactly("First Party", "Second Party");
@@ -34,26 +34,26 @@ class DomainMappingTests {
         assertThat(alice.partyOn(LocalDate.of(2025, 3, 1))).map(Party::getName).hasValue("First Party");
         assertThat(alice.partyOn(LocalDate.of(2024, 12, 31))).isEmpty();
 
-        assertThat(em.find(Representative.class, 3L).currentParty()).isEmpty();
+        assertThat(em.find(Representative.class, 103L).currentParty()).isEmpty();
         assertThat(em.find(Party.class, 101L).getMemberships()).extracting(m -> m.getRepresentative().getName())
                 .containsExactlyInAnyOrder("Alice", "Bob");
     }
 
     @Test
     void votesAreReadFromDatabase() {
-        Resolution budget = em.find(Resolution.class, 1L);
+        Resolution budget = em.find(Resolution.class, 101L);
 
         assertThat(budget.getTitle()).isEqualTo("Budget 2026");
         assertThat(budget.getDate()).isEqualTo(LocalDate.of(2026, 1, 15));
         assertThat(budget.getVotes()).hasSize(3);
         assertThat(budget.countVotes(VoteValue.YES)).isEqualTo(1);
         assertThat(budget.countVotes(VoteValue.ABSTAIN)).isEqualTo(1);
-        assertThat(budget.voteOf(em.find(Representative.class, 2L))).map(Vote::getValue).hasValue(VoteValue.NO);
+        assertThat(budget.voteOf(em.find(Representative.class, 102L))).map(Vote::getValue).hasValue(VoteValue.NO);
     }
 
     @Test
     void collectionsCannotBeModified() {
-        Resolution budget = em.find(Resolution.class, 1L);
+        Resolution budget = em.find(Resolution.class, 101L);
         assertThatThrownBy(() -> budget.getVotes().clear()).isInstanceOf(UnsupportedOperationException.class);
     }
 
