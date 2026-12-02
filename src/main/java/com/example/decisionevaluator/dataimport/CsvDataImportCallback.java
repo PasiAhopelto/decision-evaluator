@@ -6,9 +6,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Date;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.BiFunction;
 
 import org.flywaydb.core.api.callback.Callback;
@@ -20,11 +18,6 @@ import org.springframework.jdbc.core.ParameterizedPreparedStatementSetter;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.stereotype.Component;
 
-import com.example.decisionevaluator.dataimport.PartyCsvReader.PartyRow;
-import com.example.decisionevaluator.dataimport.RepresentativeCsvReader.RepresentativeRow;
-import com.example.decisionevaluator.dataimport.ResolutionCsvReader.ResolutionRow;
-import com.example.decisionevaluator.dataimport.VoteCsvReader.VoteRow;
-
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -32,9 +25,9 @@ import lombok.extern.slf4j.Slf4j;
  * schema. Spring Boot registers this bean with Flyway, and JPA starts only after Flyway, so the data is
  * in place before the application serves anything. Any problem with a file stops startup.
  *
- * <p>Files are imported in dependency order: parties, representatives, resolutions, then votes, which
- * refer to resolutions and representatives. Writes go through a {@link JdbcTemplate} bound to Flyway's
- * own connection, so the import runs in the same transaction as the migration callback.
+ * <p>Files are imported in dependency order (currently parties, then resolutions). Writes go through a
+ * {@link JdbcTemplate} bound to Flyway's own connection, so the import runs in the same transaction as
+ * the migration callback.
  *
  * <p>A table that already contains rows is left untouched, so the import also behaves safely on a
  * persistent database. With the in-memory H2 database the tables are always empty at startup.
@@ -44,9 +37,7 @@ import lombok.extern.slf4j.Slf4j;
 public class CsvDataImportCallback implements Callback {
 
     static final String PARTIES_CSV = "data/parties.csv";
-    static final String REPRESENTATIVES_CSV = "data/representatives.csv";
     static final String RESOLUTIONS_CSV = "data/resolutions.csv";
-    static final String VOTES_CSV = "data/votes.csv";
 
     @Override
     public boolean supports(Event event, Context context) {
@@ -70,13 +61,6 @@ public class CsvDataImportCallback implements Callback {
                     ps.setString(2, row.name());
                 });
 
-        importTable(jdbc, "representative", REPRESENTATIVES_CSV, RepresentativeCsvReader::read,
-                "INSERT INTO representative (id, name) VALUES (?, ?)",
-                (ps, row) -> {
-                    ps.setLong(1, row.id());
-                    ps.setString(2, row.name());
-                });
-
         importTable(jdbc, "resolution", RESOLUTIONS_CSV, ResolutionCsvReader::read,
                 "INSERT INTO resolution (id, title, description, resolution_date) VALUES (?, ?, ?, ?)",
                 (ps, row) -> {
@@ -84,18 +68,6 @@ public class CsvDataImportCallback implements Callback {
                     ps.setString(2, row.title());
                     ps.setString(3, row.description());
                     ps.setDate(4, Date.valueOf(row.date()));
-                });
-
-        Set<Long> resolutionIds = ids(jdbc, "resolution");
-        Set<Long> representativeIds = ids(jdbc, "representative");
-        importTable(jdbc, "vote", VOTES_CSV,
-                (reader, source) -> VoteCsvReader.read(reader, source, resolutionIds, representativeIds),
-                "INSERT INTO vote (id, resolution_id, representative_id, vote_value) VALUES (?, ?, ?, ?)",
-                (ps, row) -> {
-                    ps.setLong(1, row.id());
-                    ps.setLong(2, row.resolutionId());
-                    ps.setLong(3, row.representativeId());
-                    ps.setString(4, row.value().name());
                 });
     }
 
@@ -127,10 +99,6 @@ public class CsvDataImportCallback implements Callback {
 
     private static boolean hasRows(JdbcTemplate jdbc, String table) {
         return !jdbc.queryForList("SELECT 1 FROM " + table + " FETCH FIRST 1 ROWS ONLY").isEmpty();
-    }
-
-    private static Set<Long> ids(JdbcTemplate jdbc, String table) {
-        return new HashSet<>(jdbc.queryForList("SELECT id FROM " + table, Long.class));
     }
 
     private static Reader open(String resource) {

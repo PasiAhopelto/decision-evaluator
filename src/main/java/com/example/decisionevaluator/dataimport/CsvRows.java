@@ -6,9 +6,7 @@ import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 import org.apache.commons.csv.CSVFormat;
@@ -112,28 +110,10 @@ final class CsvRows {
             }
         }
 
-        /** An enum constant, matched case-insensitively by name. */
-        <E extends Enum<E>> E enumValue(String column, Class<E> type) {
-            String value = record.get(column).strip();
-            try {
-                return Enum.valueOf(type, value.toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException e) {
-                List<String> allowed = Arrays.stream(type.getEnumConstants()).map(Enum::name).toList();
-                throw error(column + " must be one of " + allowed + " but was '" + value + "'");
-            }
-        }
-
         /** Fails if {@code key} was already seen in this file. */
         <K> void unique(Set<K> seen, K key, String description) {
             if (!seen.add(key)) {
                 throw error("duplicate " + description);
-            }
-        }
-
-        /** Fails if {@code id} is not among the ids that exist in the referenced table. */
-        void references(Set<Long> existingIds, long id, String column, String table) {
-            if (!existingIds.contains(id)) {
-                throw error(column + " " + id + " does not exist in " + table);
             }
         }
     }
