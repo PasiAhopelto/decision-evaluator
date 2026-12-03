@@ -35,5 +35,13 @@ Files
 	- title: required, at most 255 characters
 	- description: optional (may be empty), at most 4000 characters
 	- date: yyyy-MM-dd
+- votes.csv
+	- columns: id, resolution_id, representative_id, value
+	- resolution_id, representative_id: must exist in resolutions.csv and
+	  representatives.csv
+	- value: YES, NO or ABSTAIN (case-insensitive)
+	- at most one vote per representative per resolution; a representative
+	  who did not vote simply has no row
 
-Import order: parties, representatives, resolutions.
+Import order: parties, representatives, resolutions, votes (votes refer to
+resolutions and representatives).
