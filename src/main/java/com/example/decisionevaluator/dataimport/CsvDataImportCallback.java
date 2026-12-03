@@ -25,7 +25,7 @@ import lombok.extern.slf4j.Slf4j;
  * schema. Spring Boot registers this bean with Flyway, and JPA starts only after Flyway, so the data is
  * in place before the application serves anything. Any problem with a file stops startup.
  *
- * <p>Files are imported in dependency order (currently parties, then resolutions). Writes go through a
+ * <p>Files are imported in dependency order (currently parties, representatives, then resolutions). Writes go through a
  * {@link JdbcTemplate} bound to Flyway's own connection, so the import runs in the same transaction as
  * the migration callback.
  *
@@ -37,6 +37,7 @@ import lombok.extern.slf4j.Slf4j;
 public class CsvDataImportCallback implements Callback {
 
     static final String PARTIES_CSV = "data/parties.csv";
+    static final String REPRESENTATIVES_CSV = "data/representatives.csv";
     static final String RESOLUTIONS_CSV = "data/resolutions.csv";
 
     @Override
@@ -56,6 +57,13 @@ public class CsvDataImportCallback implements Callback {
 
         importTable(jdbc, "party", PARTIES_CSV, PartyCsvReader::read,
                 "INSERT INTO party (id, name) VALUES (?, ?)",
+                (ps, row) -> {
+                    ps.setLong(1, row.id());
+                    ps.setString(2, row.name());
+                });
+
+        importTable(jdbc, "representative", REPRESENTATIVES_CSV, RepresentativeCsvReader::read,
+                "INSERT INTO representative (id, name) VALUES (?, ?)",
                 (ps, row) -> {
                     ps.setLong(1, row.id());
                     ps.setString(2, row.name());

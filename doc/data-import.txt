@@ -27,10 +27,13 @@ Files
 	- columns: id, name
 	- name: required, unique, at most 255 characters
 	- party list is unlikely to change
+- representatives.csv
+	- columns: id, name
+	- name: required, at most 255 characters; need not be unique
 - resolutions.csv
 	- columns: id, title, description, date
 	- title: required, at most 255 characters
 	- description: optional (may be empty), at most 4000 characters
 	- date: yyyy-MM-dd
 
-Import order: parties, then resolutions.
+Import order: parties, representatives, resolutions.

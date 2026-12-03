@@ -15,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.example.decisionevaluator.dataimport.PartyCsvReader.PartyRow;
+import com.example.decisionevaluator.dataimport.RepresentativeCsvReader.RepresentativeRow;
 import com.example.decisionevaluator.dataimport.ResolutionCsvReader.ResolutionRow;
 
 /** The real CSV files in data/ are valid and are in the database once the application has started. */
@@ -39,6 +40,13 @@ class CsvDataImportTests {
         assertThat(jdbc.query("SELECT id, name FROM party" + IMPORTED,
                 (rs, i) -> new PartyRow(rs.getLong("id"), rs.getString("name"))))
                 .containsExactlyElementsOf(readFile(CsvDataImportCallback.PARTIES_CSV, PartyCsvReader::read));
+    }
+
+    @Test
+    void representativesAreImported() throws Exception {
+        assertThat(jdbc.query("SELECT id, name FROM representative" + IMPORTED,
+                (rs, i) -> new RepresentativeRow(rs.getLong("id"), rs.getString("name"))))
+                .containsExactlyElementsOf(readFile(CsvDataImportCallback.REPRESENTATIVES_CSV, RepresentativeCsvReader::read));
     }
 
     @Test
