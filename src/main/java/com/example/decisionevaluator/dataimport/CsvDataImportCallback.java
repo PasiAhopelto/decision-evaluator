@@ -27,8 +27,8 @@ import lombok.extern.slf4j.Slf4j;
  * schema. Spring Boot registers this bean with Flyway, and JPA starts only after Flyway, so the data is
  * in place before the application serves anything. Any problem with a file stops startup.
  *
- * <p>Files are imported in dependency order (parties, representatives, resolutions, then votes, which refer to resolutions and
- * representatives). Writes go through a
+ * <p>Files are imported in dependency order (parties, representatives, resolutions, votes, then party memberships; votes
+ * and memberships refer to rows imported before them). Writes go through a
  * {@link JdbcTemplate} bound to Flyway's own connection, so the import runs in the same transaction as
  * the migration callback.
  *
@@ -43,6 +43,7 @@ public class CsvDataImportCallback implements Callback {
     static final String REPRESENTATIVES_CSV = "data/representatives.csv";
     static final String RESOLUTIONS_CSV = "data/resolutions.csv";
     static final String VOTES_CSV = "data/votes.csv";
+    static final String PARTY_MEMBERSHIPS_CSV = "data/party_memberships.csv";
 
     @Override
     public boolean supports(Event event, Context context) {
@@ -92,6 +93,18 @@ public class CsvDataImportCallback implements Callback {
                     ps.setLong(2, row.resolutionId());
                     ps.setLong(3, row.representativeId());
                     ps.setString(4, row.value().name());
+                });
+
+        Set<Long> partyIds = ids(jdbc, "party");
+        importTable(jdbc, "party_membership", PARTY_MEMBERSHIPS_CSV,
+                (reader, source) -> PartyMembershipCsvReader.read(reader, source, representativeIds, partyIds),
+                "INSERT INTO party_membership (id, representative_id, party_id, start_date, end_date) VALUES (?, ?, ?, ?, ?)",
+                (ps, row) -> {
+                    ps.setLong(1, row.id());
+                    ps.setLong(2, row.representativeId());
+                    ps.setLong(3, row.partyId());
+                    ps.setDate(4, Date.valueOf(row.startDate()));
+                    ps.setDate(5, row.endDate() == null ? null : Date.valueOf(row.endDate()));
                 });
     }
 

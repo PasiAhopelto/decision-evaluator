@@ -42,6 +42,17 @@ Files
 	- value: YES, NO or ABSTAIN (case-insensitive)
 	- at most one vote per representative per resolution; a representative
 	  who did not vote simply has no row
+- party_memberships.csv
+	- columns: id, representative_id, party_id, start_date, end_date
+	- representative_id, party_id: must exist in representatives.csv and
+	  parties.csv
+	- start_date: yyyy-MM-dd
+	- end_date: yyyy-MM-dd, not before start_date; empty for a current
+	  membership (the representative has not resigned)
+	- a representative's memberships must not overlap: a membership must have
+	  ended before the next one starts; resigning from one party and joining
+	  another on the same date is allowed
+	- a representative with no rows has never been a party member
 
-Import order: parties, representatives, resolutions, votes (votes refer to
-resolutions and representatives).
+Import order: parties, representatives, resolutions, votes, party
+memberships (votes and memberships refer to rows imported before them).
