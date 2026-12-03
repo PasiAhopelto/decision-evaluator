@@ -67,6 +67,11 @@ final class CsvRows {
             this.where = where;
         }
 
+        /** File and line of this row, e.g. "data/votes.csv line 3", for error messages. */
+        String location() {
+            return where;
+        }
+
         CsvImportException error(String message) {
             return new CsvImportException(where + ": " + message);
         }
@@ -104,7 +109,19 @@ final class CsvRows {
 
         /** An ISO-8601 date (yyyy-MM-dd). */
         LocalDate date(String column) {
+            LocalDate date = optionalDate(column);
+            if (date == null) {
+                throw error(column + " is empty");
+            }
+            return date;
+        }
+
+        /** An ISO-8601 date (yyyy-MM-dd), or {@code null} if the value is empty. */
+        LocalDate optionalDate(String column) {
             String value = record.get(column).strip();
+            if (value.isEmpty()) {
+                return null;
+            }
             try {
                 return LocalDate.parse(value);
             } catch (DateTimeParseException e) {

@@ -3,6 +3,8 @@ package com.example.decisionevaluator;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,8 +43,9 @@ class DataModelSchemaTests {
                 representativeId, partyId);
         jdbc.update("UPDATE party_membership SET end_date = DATE '2025-12-31' WHERE representative_id = ?",
                 representativeId);
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM party_membership WHERE end_date IS NOT NULL", Integer.class))
-                .isEqualTo(1);
+        assertThat(jdbc.queryForObject(
+                "SELECT end_date FROM party_membership WHERE id = 1001", LocalDate.class))
+                .isEqualTo(LocalDate.of(2025, 12, 31));
     }
 
     @Test
