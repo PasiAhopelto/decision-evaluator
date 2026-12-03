@@ -6,7 +6,9 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 import org.flywaydb.core.api.callback.Callback;
@@ -25,7 +27,8 @@ import lombok.extern.slf4j.Slf4j;
  * schema. Spring Boot registers this bean with Flyway, and JPA starts only after Flyway, so the data is
  * in place before the application serves anything. Any problem with a file stops startup.
  *
- * <p>Files are imported in dependency order (currently parties, representatives, then resolutions). Writes go through a
+ * <p>Files are imported in dependency order (parties, representatives, resolutions, then votes, which refer to resolutions and
+ * representatives). Writes go through a
  * {@link JdbcTemplate} bound to Flyway's own connection, so the import runs in the same transaction as
  * the migration callback.
  *
@@ -39,6 +42,7 @@ public class CsvDataImportCallback implements Callback {
     static final String PARTIES_CSV = "data/parties.csv";
     static final String REPRESENTATIVES_CSV = "data/representatives.csv";
     static final String RESOLUTIONS_CSV = "data/resolutions.csv";
+    static final String VOTES_CSV = "data/votes.csv";
 
     @Override
     public boolean supports(Event event, Context context) {
@@ -77,6 +81,18 @@ public class CsvDataImportCallback implements Callback {
                     ps.setString(3, row.description());
                     ps.setDate(4, Date.valueOf(row.date()));
                 });
+
+        Set<Long> resolutionIds = ids(jdbc, "resolution");
+        Set<Long> representativeIds = ids(jdbc, "representative");
+        importTable(jdbc, "vote", VOTES_CSV,
+                (reader, source) -> VoteCsvReader.read(reader, source, resolutionIds, representativeIds),
+                "INSERT INTO vote (id, resolution_id, representative_id, vote_value) VALUES (?, ?, ?, ?)",
+                (ps, row) -> {
+                    ps.setLong(1, row.id());
+                    ps.setLong(2, row.resolutionId());
+                    ps.setLong(3, row.representativeId());
+                    ps.setString(4, row.value().name());
+                });
     }
 
     @Override
@@ -107,6 +123,10 @@ public class CsvDataImportCallback implements Callback {
 
     private static boolean hasRows(JdbcTemplate jdbc, String table) {
         return !jdbc.queryForList("SELECT 1 FROM " + table + " FETCH FIRST 1 ROWS ONLY").isEmpty();
+    }
+
+    private static Set<Long> ids(JdbcTemplate jdbc, String table) {
+        return new HashSet<>(jdbc.queryForList("SELECT id FROM " + table, Long.class));
     }
 
     private static Reader open(String resource) {

@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.BiFunction;
 
@@ -17,6 +18,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import com.example.decisionevaluator.dataimport.PartyCsvReader.PartyRow;
 import com.example.decisionevaluator.dataimport.RepresentativeCsvReader.RepresentativeRow;
 import com.example.decisionevaluator.dataimport.ResolutionCsvReader.ResolutionRow;
+import com.example.decisionevaluator.dataimport.VoteCsvReader.VoteRow;
+import com.example.decisionevaluator.domain.VoteValue;
 
 /** The real CSV files in data/ are valid and are in the database once the application has started. */
 @SpringBootTest
@@ -57,5 +60,18 @@ class CsvDataImportTests {
                         rs.getObject("resolution_date", LocalDate.class))))
                 .containsExactlyElementsOf(expected);
         assertThat(expected).anyMatch(r -> r.description() == null);
+    }
+
+    @Test
+    void votesAreImported() throws Exception {
+        List<Long> resolutionIds = jdbc.queryForList("SELECT id FROM resolution", Long.class);
+        List<Long> representativeIds = jdbc.queryForList("SELECT id FROM representative", Long.class);
+        List<VoteRow> expected = readFile(CsvDataImportCallback.VOTES_CSV, (reader, source) ->
+                VoteCsvReader.read(reader, source, new HashSet<>(resolutionIds), new HashSet<>(representativeIds)));
+
+        assertThat(jdbc.query("SELECT id, resolution_id, representative_id, vote_value FROM vote" + IMPORTED,
+                (rs, i) -> new VoteRow(rs.getLong("id"), rs.getLong("resolution_id"), rs.getLong("representative_id"),
+                        VoteValue.valueOf(rs.getString("vote_value")))))
+                .containsExactlyElementsOf(expected);
     }
 }
