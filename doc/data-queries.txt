@@ -1,6 +1,6 @@
 TECHNOLOGY
 
-Backend offers http REST GET interface.
+Backend offers http REST interface that consumes and produces JSON.
 
 
 DEFINITIONS
@@ -9,23 +9,34 @@ Member is a representative who is member of a party at time of resolution.
 
 Party's vote means how party's members have voted.
 
-Score is afloating point number between 0 and 1. 0 means none of the votes match. 1 means all match. Match is when user and party has voted YES or NO. ABSTAIN never matches. If member does not have a vote on a resolution, it is treated as ABSENT.
+Score is afloating point number between 0 and 1. 0 means none of the votes match. 1 means all match. 
+Match is when user and party have a vote with same value. 
+If member does not have a vote on a resolution, it is treated as ABSENT.
+ABSTAIN or ABSENT never matches, and is counted into the score. 
 
 Resolutions are identified by their identifier.
 
-
-RESOLUTIONS
-
-User can ask for a list of resolutions. List's elements contain resolution's name, description, date and identifier.
+Preference is a list of resolution id and YES or NO values. It shows how user would have voted.
 
 
-SCORE
+INTERFACE: RESOLUTIONS
 
-Lists parties by how closely their voting matches user's opinions. User is asked how they would vote. Their answers are given to a backend, which lists all parties with scores. 
+No parameters. Http get.
 
-List's elements have resolution name, party name, score between 0 and 1, and number of YES, NO, ABSTAIN and ABSENT votes.
+User can ask for a list of resolutions. List's elements contain resolution's name, description, date and id.
 
 
-RESOLUTION'S DETAILS
+INTERFACE: SCORE PARTIES
+
+Preference as path parameters where resolution ids are field names with value YES or NO. Http get.
+
+Lists parties by how closely their voting matches user's opinions. User is asked how they would vote and answers are given to a backend, which then lists all parties and their scores. 
+
+List's elements have resolution id, party id, score between 0 and 1, and number of YES, NO, ABSTAIN and ABSENT votes.
+
+
+INTERFACE: RESOLUTION'S DETAILS
+
+Party and resolution ids as path parameters. Http get.
 
 Backend can be asked for details of a party by vote. It will return list of party members at the time of resolution and their voting behaviour.
