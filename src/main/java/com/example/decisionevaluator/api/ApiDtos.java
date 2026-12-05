@@ -15,14 +15,14 @@ public final class ApiDtos {
 
     /**
      * Element of GET /api/parties/scores: a party's overall score and vote counts over all resolutions
-     * in the preference, plus the same per resolution. {@code score} is {@code null} when the party had
-     * no members to compare on those resolutions.
+     * in the preference, plus the same per resolution. {@code score} is 0 when the party had no members
+     * to compare on those resolutions.
      */
-    public record PartyScore(long partyId, String partyName, Double score, int yes, int no, int abstain, int absent,
+    public record PartyScore(long partyId, String partyName, double score, int yes, int no, int abstain, int absent,
             List<ResolutionScore> resolutions) {
     }
 
-    public record ResolutionScore(long resolutionId, long partyId, Double score, int yes, int no, int abstain,
+    public record ResolutionScore(long resolutionId, long partyId, double score, int yes, int no, int abstain,
             int absent) {
     }
 

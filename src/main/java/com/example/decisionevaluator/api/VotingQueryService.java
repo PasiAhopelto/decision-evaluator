@@ -38,7 +38,7 @@ import lombok.RequiredArgsConstructor;
 public class VotingQueryService {
 
     private static final Comparator<PartyScore> BY_SCORE_DESCENDING = Comparator
-            .comparing(PartyScore::score, Comparator.nullsLast(Comparator.reverseOrder()))
+            .comparingDouble(PartyScore::score).reversed()
             .thenComparingLong(PartyScore::partyId);
 
     private final PartyRepository parties;

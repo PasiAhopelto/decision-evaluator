@@ -49,15 +49,19 @@ class VotingApiControllerTests {
     void scoresPartiesForOneResolution() throws Exception {
         mockMvc.perform(get("/api/parties/scores").param("1", "YES"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].partyId", contains(1, 5, 2, 3, 6, 4)))
+                .andExpect(jsonPath("$[*].partyId", contains(1, 5, 2, 3, 4, 6)))
                 .andExpect(jsonPath("$[0].score").value(1.0))
                 .andExpect(jsonPath("$[2].partyName").value("Green Horizon"))
                 .andExpect(jsonPath("$[2].score").value(0.5))
                 .andExpect(jsonPath("$[2].yes").value(1))
                 .andExpect(jsonPath("$[2].abstain").value(1))
                 .andExpect(jsonPath("$[3].score").value(0.0))
-                .andExpect(jsonPath("$[5].score").value(nullValue()))
-                .andExpect(jsonPath("$[5].resolutions[0].score").value(nullValue()));
+                // Party 4 has no members: score 0, ordered among the other zero scores by id.
+                .andExpect(jsonPath("$[4].partyId").value(4))
+                .andExpect(jsonPath("$[4].score").value(0.0))
+                .andExpect(jsonPath("$[4].resolutions[0].score").value(0.0))
+                .andExpect(jsonPath("$[4].yes").value(0))
+                .andExpect(jsonPath("$[4].absent").value(0));
     }
 
     /*
@@ -68,16 +72,16 @@ class VotingApiControllerTests {
     void scoresPartiesOverSeveralResolutionsCountingAbsentVotes() throws Exception {
         mockMvc.perform(get("/api/parties/scores").param("1", "YES").param("2", "no"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].partyId", contains(5, 1, 2, 3, 6, 4)))
+                .andExpect(jsonPath("$[*].partyId", contains(5, 1, 2, 3, 4, 6)))
                 .andExpect(jsonPath("$[1].score").value(0.5))
                 .andExpect(jsonPath("$[1].resolutions[*].resolutionId", contains(1, 2)))
                 .andExpect(jsonPath("$[1].resolutions[*].score", contains(1.0, 0.0)))
-                .andExpect(jsonPath("$[4].partyId").value(6))
-                .andExpect(jsonPath("$[4].score").value(0.0))
-                .andExpect(jsonPath("$[4].no").value(1))
-                .andExpect(jsonPath("$[4].absent").value(1))
-                .andExpect(jsonPath("$[4].resolutions[1].absent").value(1))
-                .andExpect(jsonPath("$[4].resolutions[1].partyId").value(6));
+                .andExpect(jsonPath("$[5].partyId").value(6))
+                .andExpect(jsonPath("$[5].score").value(0.0))
+                .andExpect(jsonPath("$[5].no").value(1))
+                .andExpect(jsonPath("$[5].absent").value(1))
+                .andExpect(jsonPath("$[5].resolutions[1].absent").value(1))
+                .andExpect(jsonPath("$[5].resolutions[1].partyId").value(6));
     }
 
     @Test

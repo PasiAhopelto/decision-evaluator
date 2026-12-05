@@ -35,9 +35,10 @@ final class VoteTally {
 
     /**
      * Share of counted votes that match, between 0 and 1. ABSTAIN and ABSENT never match but are
-     * counted. {@code null} when there were no votes to compare.
+     * counted. 0 when there were no votes to compare: for the user, a party with no members gives
+     * no support, the same as a party whose members were all absent.
      */
-    Double score() {
-        return total() == 0 ? null : (double) matches / total();
+    double score() {
+        return total() == 0 ? 0.0 : (double) matches / total();
     }
 }

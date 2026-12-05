@@ -46,8 +46,8 @@ score and vote counts, plus the same per resolution. Here the user would have
 voted YES on resolution 1 and NO on resolution 2.
 
 score = matching votes / all counted votes (YES + NO + ABSTAIN + ABSENT).
-ABSTAIN and ABSENT never match. score is null when the party had no members to
-compare; such parties are listed last.
+ABSTAIN and ABSENT never match. A party with no members to compare scores 0,
+the same as a party whose members were all absent. Ties are ordered by party id.
 
     curl -s 'http://localhost:8080/api/parties/scores?1=YES&2=NO'
 
@@ -117,7 +117,8 @@ Response (HTTP 200):
 
 2b. SCORE PARTIES, PARTY WITHOUT MEMBERS
 
-Party 4 had no members on resolution 1's date, so its score is null.
+Party 4 had no members on resolution 1's date, so its score is 0: for the user
+that is the same as getting no support from the party.
 
     curl -s 'http://localhost:8080/api/parties/scores?1=YES'
 
@@ -126,7 +127,7 @@ Response (HTTP 200):
     {
       "partyId": 4,
       "partyName": "Rural Centre Party",
-      "score": null,
+      "score": 0.0,
       "yes": 0,
       "no": 0,
       "abstain": 0,
@@ -135,7 +136,7 @@ Response (HTTP 200):
         {
           "resolutionId": 1,
           "partyId": 4,
-          "score": null,
+          "score": 0.0,
           "yes": 0,
           "no": 0,
           "abstain": 0,
@@ -143,7 +144,7 @@ Response (HTTP 200):
         }
       ]
     }
-    (last element only)
+    (party 4's element only)
 
 3. PARTY'S VOTES ON A RESOLUTION
 
