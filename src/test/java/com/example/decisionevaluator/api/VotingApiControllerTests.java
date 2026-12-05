@@ -1,5 +1,6 @@
 package com.example.decisionevaluator.api;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
@@ -10,8 +11,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,6 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@ExtendWith(OutputCaptureExtension.class)
 class VotingApiControllerTests {
 
     @Autowired
@@ -126,6 +131,18 @@ class VotingApiControllerTests {
         mockMvc.perform(get("/api/resolutions/1/parties/4"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.members", hasSize(0)));
+    }
+
+    @Test
+    void errorsAreWrittenToTheErrorLog(CapturedOutput output) throws Exception {
+        mockMvc.perform(get("/api/parties/scores").param("1", "MAYBE")).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/parties/scores").param("98", "YES")).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/resolutions/97/parties/1")).andExpect(status().isNotFound());
+
+        assertThat(output.getOut())
+                .containsPattern("ERROR .*ApiErrors\\s*: 400 Bad Request: Preference for resolution 1 must be YES or NO but was 'MAYBE'")
+                .containsPattern("ERROR .*: 400 Bad Request: Unknown resolution id\\(s\\): \\[98\\]")
+                .containsPattern("ERROR .*: 404 Not Found: Resolution 97 not found");
     }
 
     @Test

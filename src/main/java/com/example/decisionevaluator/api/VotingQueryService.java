@@ -10,7 +10,6 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -59,7 +58,7 @@ public class VotingQueryService {
         Set<Long> unknown = new TreeSet<>(preference.keySet());
         unknown.removeAll(preferred.keySet());
         if (!unknown.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown resolution id(s): " + unknown);
+            throw ApiErrors.badRequest("Unknown resolution id(s): " + unknown);
         }
 
         List<PartyScore> scores = new ArrayList<>();
@@ -92,9 +91,9 @@ public class VotingQueryService {
      */
     public PartyVoteDetails partyVoteDetails(long resolutionId, long partyId) {
         Resolution resolution = resolutions.findById(resolutionId).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Resolution " + resolutionId + " not found"));
+                () -> ApiErrors.notFound("Resolution " + resolutionId + " not found"));
         Party party = parties.findById(partyId).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Party " + partyId + " not found"));
+                () -> ApiErrors.notFound("Party " + partyId + " not found"));
 
         VoteTally tally = new VoteTally();
         List<MemberVoteDetail> members = new ArrayList<>();
