@@ -22,6 +22,10 @@ them fails the build.
   for CSV parsing. Use the version managed by Spring Boot where one exists.
 - UI: Thymeleaf pages plus htmx. Endpoints called by htmx return HTML fragments
   (`templates/fragments/`), not JSON.
+- REST API: JSON endpoints under `/api` (package `api`), specified in
+  `doc/data-queries.txt` with curl examples in `doc/api-examples.txt`; keep both in step
+  with the code. Errors are RFC 9457 problem details. Read data through the read-only
+  Spring Data repositories in `domain` (they extend `Repository`, not `JpaRepository`).
 
 ## Database
 
