@@ -1,0 +1,43 @@
+package com.example.decisionevaluator.api;
+
+/** Counts member votes and how many of them match the user's preference. */
+final class VoteTally {
+
+    int yes;
+    int no;
+    int abstain;
+    int absent;
+    int matches;
+
+    void add(MemberVote vote, boolean matchesPreference) {
+        switch (vote) {
+            case YES -> yes++;
+            case NO -> no++;
+            case ABSTAIN -> abstain++;
+            case ABSENT -> absent++;
+        }
+        if (matchesPreference) {
+            matches++;
+        }
+    }
+
+    void addAll(VoteTally other) {
+        yes += other.yes;
+        no += other.no;
+        abstain += other.abstain;
+        absent += other.absent;
+        matches += other.matches;
+    }
+
+    int total() {
+        return yes + no + abstain + absent;
+    }
+
+    /**
+     * Share of counted votes that match, between 0 and 1. ABSTAIN and ABSENT never match but are
+     * counted. {@code null} when there were no votes to compare.
+     */
+    Double score() {
+        return total() == 0 ? null : (double) matches / total();
+    }
+}

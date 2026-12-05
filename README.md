@@ -17,6 +17,15 @@ Empty application framework for a Spring Boot web app.
 
 Then open http://localhost:8080
 
+## REST API
+
+JSON endpoints under `/api`, specified in `doc/data-queries.txt`. Example requests with
+curl are in `doc/api-examples.txt`, e.g.:
+
+```bash
+curl -s 'http://localhost:8080/api/parties/scores?1=YES&2=NO'
+```
+
 ## Test
 
 ```bash
