@@ -1,0 +1,31 @@
+TECHNOLOGY
+
+Backend offers http REST GET interface.
+
+
+DEFINITIONS
+
+Member is a representative who is member of a party at time of resolution.
+
+Party's vote means how party's members have voted.
+
+Score is afloating point number between 0 and 1. 0 means none of the votes match. 1 means all match. Match is when user and party has voted YES or NO. ABSTAIN never matches. If member does not have a vote on a resolution, it is treated as ABSENT.
+
+Resolutions are identified by their identifier.
+
+
+RESOLUTIONS
+
+User can ask for a list of resolutions. List's elements contain resolution's name, description, date and identifier.
+
+
+SCORE
+
+Lists parties by how closely their voting matches user's opinions. User is asked how they would vote. Their answers are given to a backend, which lists all parties with scores. 
+
+List's elements have resolution name, party name, score between 0 and 1, and number of YES, NO, ABSTAIN and ABSENT votes.
+
+
+RESOLUTION'S DETAILS
+
+Backend can be asked for details of a party by vote. It will return list of party members at the time of resolution and their voting behaviour.
