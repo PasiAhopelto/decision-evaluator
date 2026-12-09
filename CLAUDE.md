@@ -22,10 +22,12 @@ them fails the build.
   for CSV parsing. Use the version managed by Spring Boot where one exists.
 - UI: Thymeleaf pages plus htmx. Endpoints called by htmx return HTML fragments
   (`templates/fragments/`), not JSON.
-- REST API: JSON endpoints under `/api` (package `api`), specified in
-  `doc/data-queries.txt` with curl examples in `doc/api-examples.txt`; keep both in step
-  with the code. Errors are RFC 9457 problem details. Read data through the read-only
-  Spring Data repositories in `domain` (they extend `Repository`, not `JpaRepository`).
+- Queries: `query.VotingQueryService` implements the definitions in `doc/data-queries.txt`
+  (members, scores) and is what the UI uses; there is no JSON REST API. Read data through
+  the read-only Spring Data repositories in `domain` (they extend `Repository`, not
+  `JpaRepository`). Invalid requests are logged and shown as an HTML error fragment.
+- UI phases are specified in `doc/ui-specification-phase-*.txt`. Keep markup plain and
+  semantic with class names on the elements, so styling can be added without changing it.
 
 ## Database
 

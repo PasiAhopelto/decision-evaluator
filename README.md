@@ -17,14 +17,11 @@ Empty application framework for a Spring Boot web app.
 
 Then open http://localhost:8080
 
-## REST API
+## Using the app
 
-JSON endpoints under `/api`, specified in `doc/data-queries.txt`. Example requests with
-curl are in `doc/api-examples.txt`, e.g.:
-
-```bash
-curl -s 'http://localhost:8080/api/parties/scores?1=YES&2=NO'
-```
+The home page lists the resolutions. Choose Yes or No on the ones you have an opinion on
+(the rest stay on Ignore); after every change the parties are ranked by how closely their
+members' votes match your choices. Scoring is defined in `doc/data-queries.txt`.
 
 ## Test
 

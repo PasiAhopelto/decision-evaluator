@@ -22,6 +22,7 @@
         <htmx.version>4.0.2</htmx.version>
         <commons-csv.version>1.14.1</commons-csv.version>
         <archunit.version>1.5.1</archunit.version>
+        <jsoup.version>1.24.1</jsoup.version>
     </properties>
 
     <dependencies>
@@ -97,6 +98,12 @@
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit</artifactId>
             <version>${archunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>${jsoup.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

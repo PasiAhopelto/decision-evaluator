@@ -1,4 +1,4 @@
-package com.example.decisionevaluator.api;
+package com.example.decisionevaluator.query;
 
 import java.util.Optional;
 

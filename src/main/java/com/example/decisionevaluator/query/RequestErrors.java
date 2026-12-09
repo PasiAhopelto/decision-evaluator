@@ -1,4 +1,4 @@
-package com.example.decisionevaluator.api;
+package com.example.decisionevaluator.query;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -6,21 +6,17 @@ import org.springframework.web.server.ResponseStatusException;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Creates the exceptions the REST interface throws for invalid requests, writing each one to the
- * error log first. Spring turns them into RFC 9457 problem details.
+ * Creates the exceptions thrown for invalid requests, writing each one to the error log first. The UI
+ * turns them into an HTML error fragment ({@code HomeController#error}).
  */
 @Slf4j
-final class ApiErrors {
+final class RequestErrors {
 
-    private ApiErrors() {
+    private RequestErrors() {
     }
 
     static ResponseStatusException badRequest(String message) {
         return logged(HttpStatus.BAD_REQUEST, message);
-    }
-
-    static ResponseStatusException notFound(String message) {
-        return logged(HttpStatus.NOT_FOUND, message);
     }
 
     private static ResponseStatusException logged(HttpStatus status, String message) {

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Party ranking, swapped into #scores on index.html. Without parties, a hint is shown instead. -->
+<th:block th:fragment="scores">
+    <p th:if="${parties == null}" class="scores-hint">
+        Choose Yes or No on at least one resolution to see how the parties' votes match yours.
+    </p>
+    <table th:if="${parties != null}" class="party-scores">
+        <caption class="party-scores-caption">
+            Parties by how closely their members' votes match yours, best match first
+            (<span class="preference-count" th:text="${preferenceCount}">2</span> resolution(s) compared)
+        </caption>
+        <thead>
+        <tr>
+            <th scope="col" class="party-name">Party</th>
+            <th scope="col" class="score">Score</th>
+            <th scope="col" class="vote-count vote-count-yes">Yes</th>
+            <th scope="col" class="vote-count vote-count-no">No</th>
+            <th scope="col" class="vote-count vote-count-abstain">Abstain</th>
+            <th scope="col" class="vote-count vote-count-absent">Absent</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="party : ${parties}" class="party-score"
+            th:attr="data-party-id=${party.partyId},data-score=${party.score}">
+            <th scope="row" class="party-name" th:text="${party.partyName}">Party name</th>
+            <td class="score" th:text="${#numbers.formatPercent(party.score, 1, 0)}">50%</td>
+            <td class="vote-count vote-count-yes" th:text="${party.yes}">1</td>
+            <td class="vote-count vote-count-no" th:text="${party.no}">0</td>
+            <td class="vote-count vote-count-abstain" th:text="${party.abstain}">1</td>
+            <td class="vote-count vote-count-absent" th:text="${party.absent}">0</td>
+        </tr>
+        </tbody>
+    </table>
+</th:block>
+
+<!-- Shown in #scores when the request is invalid. -->
+<p th:fragment="error" class="scores-error" role="alert" th:text="${errorMessage}">Error message</p>
+
+</body>
+</html>
