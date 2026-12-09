@@ -78,8 +78,7 @@ public class VotingQueryService {
                 perResolution.add(new ResolutionScore(resolution.getId(), resolution.getTitle(), party.getId(),
                         tally.score(), tally.yes, tally.no, tally.abstain, tally.absent));
             }
-            scores.add(new PartyScore(party.getId(), party.getName(), overall.score(),
-                    overall.yes, overall.no, overall.abstain, overall.absent, perResolution));
+            scores.add(new PartyScore(party.getId(), party.getName(), overall.score(), perResolution));
         }
         scores.sort(BY_SCORE_DESCENDING);
         return scores;

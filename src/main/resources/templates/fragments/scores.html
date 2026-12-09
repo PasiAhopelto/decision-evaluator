@@ -4,8 +4,8 @@
 
 <!--
     Party ranking, swapped into #scores on index.html. Without parties, a hint is shown instead.
-    Each party is one <tbody>: a summary row (class party-score) followed by one row per chosen
-    resolution (class party-resolution-votes) showing how the party's members voted on it.
+    Each party is one <tbody> with one row per chosen resolution showing how the party's members voted
+    on it. The party's name and score are in the first row and span all of its rows.
 -->
 <th:block th:fragment="scores">
     <p th:if="${parties == null}" class="scores-hint">
@@ -15,31 +15,28 @@
         <caption class="party-scores-caption">
             Parties by how closely their members' votes match yours, best match first
             (<span class="preference-count" th:text="${preferenceCount}">2</span> resolution(s) compared),
-            with the party's votes on each resolution
+            with how the party's members voted on each resolution
         </caption>
         <thead>
         <tr>
-            <th scope="col" class="party-name">Party / resolution</th>
+            <th scope="col" class="party-name">Party</th>
             <th scope="col" class="score">Score</th>
+            <th scope="col" class="resolution-name">Resolution</th>
             <th scope="col" class="vote-count vote-count-yes">Yes</th>
             <th scope="col" class="vote-count vote-count-no">No</th>
             <th scope="col" class="vote-count vote-count-abstain">Abstain</th>
             <th scope="col" class="vote-count vote-count-absent">Absent</th>
         </tr>
         </thead>
-        <tbody th:each="party : ${parties}" class="party" th:attr="data-party-id=${party.partyId}">
-        <tr class="party-score" th:attr="data-party-id=${party.partyId},data-score=${party.score}">
-            <th scope="rowgroup" class="party-name" th:text="${party.partyName}">Party name</th>
-            <td class="score" th:text="${#numbers.formatPercent(party.score, 1, 0)}">50%</td>
-            <td class="vote-count vote-count-yes" th:text="${party.yes}">1</td>
-            <td class="vote-count vote-count-no" th:text="${party.no}">0</td>
-            <td class="vote-count vote-count-abstain" th:text="${party.abstain}">1</td>
-            <td class="vote-count vote-count-absent" th:text="${party.absent}">0</td>
-        </tr>
-        <tr th:each="votes : ${party.resolutions}" class="party-resolution-votes"
+        <tbody th:each="party : ${parties}" class="party"
+               th:attr="data-party-id=${party.partyId},data-score=${party.score}">
+        <tr th:each="votes, row : ${party.resolutions}" class="party-resolution-votes"
             th:attr="data-party-id=${party.partyId},data-resolution-id=${votes.resolutionId}">
-            <th scope="row" class="resolution-name" th:text="${votes.resolutionName}">Resolution title</th>
-            <td class="score"></td>
+            <th th:if="${row.first}" scope="rowgroup" class="party-name" th:rowspan="${row.size}"
+                th:text="${party.partyName}">Party name</th>
+            <td th:if="${row.first}" class="score" th:rowspan="${row.size}"
+                th:text="${#numbers.formatPercent(party.score, 1, 0)}">50%</td>
+            <td class="resolution-name" th:text="${votes.resolutionName}">Resolution title</td>
             <td class="vote-count vote-count-yes" th:text="${votes.yes}">1</td>
             <td class="vote-count vote-count-no" th:text="${votes.no}">0</td>
             <td class="vote-count vote-count-abstain" th:text="${votes.abstain}">0</td>
