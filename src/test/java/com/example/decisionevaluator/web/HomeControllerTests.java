@@ -65,12 +65,12 @@ class HomeControllerTests {
     void scoresAreShownBestMatchFirstAndIgnoredResolutionsAreLeftOut() throws Exception {
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "IGNORE").param("3", "IGNORE"), 200);
 
-        List<Element> rows = scores.select("tr.party-score");
+        List<Element> parties = scores.select("tbody.party");
         // Same ranking as the query for resolution 1 alone (see VotingQueryServiceTests).
-        assertThat(rows).extracting(r -> r.attr("data-party-id")).containsExactly("1", "5", "2", "3", "4", "6");
-        assertThat(rows.get(2).select(".party-name").text()).isEqualTo("Green Horizon");
-        assertThat(rows.get(2).select(".score").text()).isEqualTo("50%");
-        assertThat(rows.get(2).select(".vote-count-abstain").text()).isEqualTo("1");
+        assertThat(parties).extracting(p -> p.attr("data-party-id")).containsExactly("1", "5", "2", "3", "4", "6");
+        assertThat(parties.get(2).select(".party-name").text()).isEqualTo("Green Horizon");
+        assertThat(parties.get(2).select(".score").text()).isEqualTo("50%");
+        assertThat(parties.get(2).select(".vote-count-abstain").text()).isEqualTo("1");
         assertThat(scores.select(".preference-count").text()).isEqualTo("1");
     }
 
@@ -78,7 +78,7 @@ class HomeControllerTests {
     void severalChoicesAreAllIncluded() throws Exception {
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "NO").param("3", "IGNORE"), 200);
 
-        assertThat(scores.select("tr.party-score")).extracting(r -> r.attr("data-party-id"))
+        assertThat(scores.select("tbody.party")).extracting(p -> p.attr("data-party-id"))
                 .containsExactly("5", "1", "2", "3", "4", "6");
         assertThat(scores.select(".preference-count").text()).isEqualTo("2");
     }
@@ -104,5 +104,41 @@ class HomeControllerTests {
         assertThat(output.getOut())
                 .containsPattern("ERROR .*RequestErrors\\s*: 400 Bad Request: Preference for resolution 1 must be YES or NO")
                 .containsPattern("ERROR .*RequestErrors\\s*: 400 Bad Request: Unknown resolution id\\(s\\): \\[99\\]");
+    }
+
+    /*
+     * Green Horizon (party 2) members: rep 1 and rep 5. Resolution 1: rep 1 YES, rep 5 ABSTAIN.
+     * Resolution 2: rep 1 NO, rep 5 YES. Representatives themselves are not listed.
+     */
+    @Test
+    void eachPartyShowsItsVotesOnEveryChosenResolution() throws Exception {
+        Document scores = html(get("/ui/scores").param("1", "YES").param("2", "NO").param("3", "IGNORE"), 200);
+
+        Element greenHorizon = scores.selectFirst("tbody.party[data-party-id=2]");
+        List<Element> votes = greenHorizon.select("tr.party-resolution-votes");
+        // Name and score appear once, spanning the party's resolution rows; no separate summary row.
+        assertThat(greenHorizon.select("tr")).hasSize(2);
+        assertThat(greenHorizon.select(".party-name").eachText()).containsExactly("Green Horizon");
+        assertThat(greenHorizon.selectFirst(".party-name").attr("rowspan")).isEqualTo("2");
+        assertThat(greenHorizon.select(".score").eachText()).containsExactly("50%");
+        assertThat(votes).extracting(r -> r.select(".resolution-name").text())
+                .containsExactly("Municipal budget 2026", "Extend tram line 4");
+        assertThat(votes).extracting(r -> r.select(".vote-count").eachText())
+                .containsExactly(List.of("1", "0", "1", "0"), List.of("1", "1", "0", "0"));
+        // Ignored resolution 3 is not shown; every party has one row per chosen resolution.
+        assertThat(scores.select("tr.party-resolution-votes[data-resolution-id=3]")).isEmpty();
+        assertThat(scores.select("tr.party-resolution-votes")).hasSize(6 * 2);
+        assertThat(scores.select(".representative, [data-representative-id]")).isEmpty();
+    }
+
+    /** Party 6's member has no vote on resolution 2: it shows as absent. */
+    @Test
+    void absentVotesAreShownPerResolution() throws Exception {
+        Document scores = html(get("/ui/scores").param("2", "NO"), 200);
+
+        Element row = scores.selectFirst("tr.party-resolution-votes[data-party-id=6][data-resolution-id=2]");
+        assertThat(row.select(".vote-count-absent").text()).isEqualTo("1");
+        assertThat(row.select(".vote-count-yes, .vote-count-no, .vote-count-abstain").eachText())
+                .containsExactly("0", "0", "0");
     }
 }

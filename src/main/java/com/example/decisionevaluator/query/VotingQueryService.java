@@ -58,24 +58,27 @@ public class VotingQueryService {
             throw RequestErrors.badRequest("Unknown resolution id(s): " + unknown);
         }
 
+        // Same order as the resolutions are listed to the user.
+        List<Resolution> inDateOrder = preferred.values().stream()
+                .sorted(Comparator.comparing(Resolution::getDate).thenComparing(Resolution::getId))
+                .toList();
+
         List<PartyScore> scores = new ArrayList<>();
         for (Party party : parties.findAllByOrderByIdAsc()) {
             VoteTally overall = new VoteTally();
             List<ResolutionScore> perResolution = new ArrayList<>();
-            for (Long resolutionId : new TreeSet<>(preference.keySet())) {
-                Resolution resolution = preferred.get(resolutionId);
-                VoteValue wanted = preference.get(resolutionId);
+            for (Resolution resolution : inDateOrder) {
+                VoteValue wanted = preference.get(resolution.getId());
                 VoteTally tally = new VoteTally();
                 for (Representative member : membersOn(party, resolution.getDate())) {
                     MemberVote vote = MemberVote.of(resolution.voteOf(member));
                     tally.add(vote, vote.name().equals(wanted.name()));
                 }
                 overall.addAll(tally);
-                perResolution.add(new ResolutionScore(resolutionId, party.getId(), tally.score(),
-                        tally.yes, tally.no, tally.abstain, tally.absent));
+                perResolution.add(new ResolutionScore(resolution.getId(), resolution.getTitle(), party.getId(),
+                        tally.score(), tally.yes, tally.no, tally.abstain, tally.absent));
             }
-            scores.add(new PartyScore(party.getId(), party.getName(), overall.score(),
-                    overall.yes, overall.no, overall.abstain, overall.absent, perResolution));
+            scores.add(new PartyScore(party.getId(), party.getName(), overall.score(), perResolution));
         }
         scores.sort(BY_SCORE_DESCENDING);
         return scores;
