@@ -84,6 +84,8 @@ class VotingQueryServiceTests {
         PartyScore party1 = scores.get(1);
         assertThat(party1.score()).isEqualTo(0.5);
         assertThat(party1.resolutions()).extracting(r -> r.resolutionId()).containsExactly(1L, 2L);
+        assertThat(party1.resolutions()).extracting(r -> r.resolutionName())
+                .containsExactly("Municipal budget 2026", "Extend tram line 4");
         assertThat(party1.resolutions()).extracting(r -> r.score()).containsExactly(1.0, 0.0);
         PartyScore party6 = scores.get(5);
         assertThat(party6.partyId()).isEqualTo(6);
@@ -91,5 +93,13 @@ class VotingQueryServiceTests {
         assertThat(party6.no()).isEqualTo(1);
         assertThat(party6.absent()).isEqualTo(1);
         assertThat(party6.resolutions().get(1).absent()).isEqualTo(1);
+    }
+
+    /** Per-resolution results follow the resolutions' date order, not the order of the preference. */
+    @Test
+    void perResolutionVotesAreInDateOrder() {
+        List<PartyScore> scores = queries.scoreParties(preference(3, VoteValue.YES, 1, VoteValue.NO));
+
+        assertThat(scores.get(0).resolutions()).extracting(r -> r.resolutionId()).containsExactly(1L, 3L);
     }
 }

@@ -15,13 +15,15 @@ public final class QueryResults {
 
     /**
      * A party's overall score and vote counts over all resolutions in the preference, plus the same per
-     * resolution. {@code score} is 0 when the party had no members to compare on those resolutions.
+     * resolution (ordered by resolution date) so the user can see how the party actually voted.
+     * {@code score} is 0 when the party had no members to compare on those resolutions.
      */
     public record PartyScore(long partyId, String partyName, double score, int yes, int no, int abstain, int absent,
             List<ResolutionScore> resolutions) {
     }
 
-    public record ResolutionScore(long resolutionId, long partyId, double score, int yes, int no, int abstain,
-            int absent) {
+    /** How a party's members voted on one resolution. {@code resolutionName} is the resolution's title. */
+    public record ResolutionScore(long resolutionId, String resolutionName, long partyId, double score, int yes,
+            int no, int abstain, int absent) {
     }
 }
