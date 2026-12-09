@@ -1,4 +1,4 @@
-package com.example.decisionevaluator.api;
+package com.example.decisionevaluator.query;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -14,12 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.example.decisionevaluator.api.ApiDtos.MemberVoteDetail;
-import com.example.decisionevaluator.api.ApiDtos.PartyRef;
-import com.example.decisionevaluator.api.ApiDtos.PartyScore;
-import com.example.decisionevaluator.api.ApiDtos.PartyVoteDetails;
-import com.example.decisionevaluator.api.ApiDtos.ResolutionScore;
-import com.example.decisionevaluator.api.ApiDtos.ResolutionSummary;
+import com.example.decisionevaluator.query.QueryResults.PartyScore;
+import com.example.decisionevaluator.query.QueryResults.ResolutionScore;
+import com.example.decisionevaluator.query.QueryResults.ResolutionSummary;
 import com.example.decisionevaluator.domain.Party;
 import com.example.decisionevaluator.domain.PartyMembership;
 import com.example.decisionevaluator.domain.PartyRepository;
@@ -30,7 +27,7 @@ import com.example.decisionevaluator.domain.VoteValue;
 
 import lombok.RequiredArgsConstructor;
 
-/** The queries behind the REST interface (doc/data-queries.txt). */
+/** Voting queries and party scoring as defined in doc/data-queries.txt, used by the htmx UI. */
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -58,7 +55,7 @@ public class VotingQueryService {
         Set<Long> unknown = new TreeSet<>(preference.keySet());
         unknown.removeAll(preferred.keySet());
         if (!unknown.isEmpty()) {
-            throw ApiErrors.badRequest("Unknown resolution id(s): " + unknown);
+            throw RequestErrors.badRequest("Unknown resolution id(s): " + unknown);
         }
 
         List<PartyScore> scores = new ArrayList<>();
@@ -82,28 +79,6 @@ public class VotingQueryService {
         }
         scores.sort(BY_SCORE_DESCENDING);
         return scores;
-    }
-
-    /**
-     * The party's members on the resolution's date and how each voted.
-     *
-     * @throws ResponseStatusException 404 if the resolution or party does not exist
-     */
-    public PartyVoteDetails partyVoteDetails(long resolutionId, long partyId) {
-        Resolution resolution = resolutions.findById(resolutionId).orElseThrow(
-                () -> ApiErrors.notFound("Resolution " + resolutionId + " not found"));
-        Party party = parties.findById(partyId).orElseThrow(
-                () -> ApiErrors.notFound("Party " + partyId + " not found"));
-
-        VoteTally tally = new VoteTally();
-        List<MemberVoteDetail> members = new ArrayList<>();
-        for (Representative member : membersOn(party, resolution.getDate())) {
-            MemberVote vote = MemberVote.of(resolution.voteOf(member));
-            tally.add(vote, false);
-            members.add(new MemberVoteDetail(member.getId(), member.getName(), vote));
-        }
-        return new PartyVoteDetails(summary(resolution), new PartyRef(party.getId(), party.getName()),
-                tally.yes, tally.no, tally.abstain, tally.absent, members);
     }
 
     /** Representatives whose membership in {@code party} was in effect on {@code date}, by id. */

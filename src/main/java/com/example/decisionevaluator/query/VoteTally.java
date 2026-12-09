@@ -1,4 +1,4 @@
-package com.example.decisionevaluator.api;
+package com.example.decisionevaluator.query;
 
 /** Counts member votes and how many of them match the user's preference. */
 final class VoteTally {

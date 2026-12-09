@@ -5,10 +5,45 @@
     <title>Decision Evaluator</title>
 </head>
 <body>
-<main>
-    <p>The application skeleton is running.</p>
-    <button hx-get="/ping" hx-target="#ping-result" hx-swap="innerHTML">Test htmx</button>
-    <div id="ping-result"></div>
+<main id="main" class="main">
+    <section id="resolutions" class="resolutions">
+        <h2 class="section-title">Resolutions</h2>
+        <p class="instructions">
+            How would you have voted? Choose Yes or No on any resolutions you have an opinion on;
+            ignored resolutions are left out. The parties are ranked by how closely their members'
+            votes match your choices.
+        </p>
+        <!-- Any change in the form fetches the party ranking (fragments/scores.html) into #scores. -->
+        <form id="preference-form" class="preference-form"
+              th:hx-get="@{/ui/scores}" hx-trigger="change" hx-target="#scores" hx-swap="innerHTML">
+            <ul class="resolution-list">
+                <li th:each="resolution : ${resolutions}" class="resolution"
+                    th:id="|resolution-${resolution.id}|" th:attr="data-resolution-id=${resolution.id}">
+                    <fieldset class="resolution-choice">
+                        <legend class="resolution-title" th:text="${resolution.name}">Resolution title</legend>
+                        <p class="resolution-description" th:if="${resolution.description}"
+                           th:text="${resolution.description}">Resolution description</p>
+                        <div class="vote-options">
+                            <label class="vote-option vote-option-yes">
+                                <input type="radio" th:name="${resolution.id}" value="YES"> Yes
+                            </label>
+                            <label class="vote-option vote-option-no">
+                                <input type="radio" th:name="${resolution.id}" value="NO"> No
+                            </label>
+                            <label class="vote-option vote-option-ignore">
+                                <input type="radio" th:name="${resolution.id}" value="IGNORE" checked> Ignore
+                            </label>
+                        </div>
+                    </fieldset>
+                </li>
+            </ul>
+        </form>
+    </section>
+
+    <section id="results" class="results" aria-live="polite">
+        <h2 class="section-title">Parties</h2>
+        <div id="scores" class="scores" th:insert="~{fragments/scores :: scores}"></div>
+    </section>
 </main>
 </body>
 </html>
