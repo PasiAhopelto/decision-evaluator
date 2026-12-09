@@ -1,6 +1,7 @@
 TECHNOLOGY
 
-Backend offers http REST interface that consumes and produces JSON.
+Backend offers the queries below to the htmx UI, which renders their results
+server-side as HTML fragments. There is no JSON REST API.
 
 
 DEFINITIONS
@@ -19,24 +20,26 @@ Resolutions are identified by their identifier.
 Preference is a list of resolution id and YES or NO values. It shows how user would have voted.
 
 
-INTERFACE: RESOLUTIONS
+QUERY: RESOLUTIONS
 
-No parameters. Http get.
+No parameters.
 
 User can ask for a list of resolutions. List's elements contain resolution's name, description, date and id.
 
 
-INTERFACE: SCORE PARTIES
+QUERY: SCORE PARTIES
 
-Preference as path parameters where resolution ids are field names with value YES or NO. Http get.
+Preference as request parameters where resolution ids are field names with value YES or NO.
 
 Lists parties by how closely their voting matches user's opinions. User is asked how they would vote and answers are given to a backend, which then lists all parties and their scores. 
 
 List's elements have resolution id, party id, score between 0 and 1, and number of YES, NO, ABSTAIN and ABSENT votes.
 
 
-INTERFACE: RESOLUTION'S DETAILS
+QUERY: RESOLUTION'S DETAILS
 
-Party and resolution ids as path parameters. Http get.
+Not implemented yet: not needed by the UI in phase 1.
+
+Party and resolution ids as parameters.
 
 Backend can be asked for details of a party by vote. It will return list of party members at the time of resolution and their voting behaviour.
