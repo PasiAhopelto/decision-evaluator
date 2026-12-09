@@ -1,0 +1,12 @@
+PHASE 1
+
+Htmx ui that gets data from backend's REST API.
+
+List all resolutions' titles and descriptions and show them to user. Each should be
+accompanied by option to vote yes, no or ignore. Whenever user clicks a votes,
+parties with scores are fetched from backend. The results are shown to user in
+descending order by score. The selection query contains all resolutions for which
+user has given yes or no vote. Ignored resolutions aren't included.
+
+In this phase there doesn't need to be any styling. Plain html is fine, but keep
+design as such that is easy to apply styles to it later.
