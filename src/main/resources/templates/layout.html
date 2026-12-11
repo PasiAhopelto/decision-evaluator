@@ -8,8 +8,9 @@
     <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
 </head>
 <body>
-<header>
-    <h1><a th:href="@{/}">Decision Evaluator</a></h1>
+<header class="site-header">
+    <h1 class="site-title"><a th:href="@{/}">Decision Evaluator</a></h1>
+    <p class="tagline">Which party votes like you?</p>
 </header>
 <main th:replace="${content}"></main>
 </body>
