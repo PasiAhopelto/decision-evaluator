@@ -1,12 +1,491 @@
-body {
-    font-family: system-ui, sans-serif;
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 1rem;
-    color: #222;
+/*
+ * Decision Evaluator: fresh & quirky theme.
+ * Bold colours, chunky ink outlines with offset "sticker" shadows and slightly tilted cards.
+ * Styles hook onto the class names in templates/; the markup stays plain and semantic.
+ */
+
+@font-face {
+    /* Fredoka, SIL Open Font License 1.1 (fonts/Fredoka-OFL.txt), Latin subset, variable weight. */
+    font-family: "Fredoka";
+    src: url("../fonts/fredoka-latin.woff2") format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
 }
 
-header a {
+:root {
+    --ink: #1d1a2f;
+    --paper: #fff9ee;
+    --card: #ffffff;
+    --coral: #ff6b4a;
+    --mint: #2fd18a;
+    --sun: #ffd23f;
+    --grape: #7b5cff;
+    --sky: #3ec7ff;
+    --fog: #d9d4e6;
+    --muted: #5c5770;
+
+    --border: 3px solid var(--ink);
+    --radius: 18px;
+    --shadow: 6px 6px 0 var(--ink);
+    --shadow-small: 3px 3px 0 var(--ink);
+    --font-display: "Fredoka", ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0 auto;
+    max-width: 1040px;
+    padding: 0 1.25rem 4rem;
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(29, 26, 47, 0.12) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+}
+
+h1,
+h2,
+legend,
+caption {
+    font-family: var(--font-display);
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+    padding: 2.5rem 0 1.5rem;
+    text-align: center;
+}
+
+.site-title {
+    display: inline-block;
+    margin: 0;
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    transform: rotate(-2deg);
+}
+
+.site-title a {
     color: inherit;
     text-decoration: none;
+    /* Highlighter stroke behind the title. */
+    background: linear-gradient(transparent 58%, var(--sun) 58%, var(--sun) 92%, transparent 92%);
+    padding: 0 0.2em;
+}
+
+.tagline {
+    display: inline-block;
+    margin: 1rem 0 0;
+    padding: 0.3rem 0.9rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--card);
+    background: var(--grape);
+    border: var(--border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-small);
+    transform: rotate(1.5deg);
+}
+
+/* ---------- Sections ---------- */
+
+.main {
+    display: grid;
+    gap: 2.5rem;
+}
+
+/* Let grid items shrink below their content, so the wide table scrolls inside .scores. */
+.main > * {
+    min-width: 0;
+}
+
+.section-title {
+    margin: 0 0 0.75rem;
+    font-size: 1.9rem;
+    font-weight: 700;
+}
+
+.section-title::after {
+    content: "";
+    display: block;
+    width: 3.5rem;
+    height: 0.4rem;
+    margin-top: 0.15rem;
+    background: var(--coral);
+    border-radius: 999px;
+}
+
+.results .section-title::after {
+    background: var(--mint);
+}
+
+.instructions {
+    max-width: 60ch;
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+}
+
+/* ---------- Resolution cards ---------- */
+
+.resolution-list {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0 10px 10px 0; /* room for the offset shadow and tilt */
+    list-style: none;
+}
+
+.resolution {
+    background: var(--card);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.resolution:nth-child(odd) {
+    transform: rotate(-0.6deg);
+}
+
+.resolution:nth-child(even) {
+    transform: rotate(0.5deg);
+}
+
+.resolution:hover,
+.resolution:focus-within {
+    transform: rotate(0deg) translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--ink);
+}
+
+.resolution-choice {
+    margin: 0;
+    padding: 1.1rem 1.4rem 1.3rem;
+    border: 0;
+    min-width: 0;
+}
+
+.resolution-title {
+    float: left; /* lets the legend sit inside the card like a normal heading */
+    width: 100%;
+    padding: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.resolution-title + * {
+    clear: both;
+}
+
+.resolution-description {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+}
+
+/* ---------- Yes / No / Ignore pills ---------- */
+
+.vote-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+.vote-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 1.1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    background: var(--card);
+    border: var(--border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-small);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.vote-option::before {
+    font-size: 1.05em;
+}
+
+.vote-option-yes::before {
+    content: "👍";
+}
+
+.vote-option-no::before {
+    content: "👎";
+}
+
+.vote-option-ignore::before {
+    content: "🤷";
+}
+
+/* The radio stays in the page for keyboards and screen readers; the pill shows its state. */
+.vote-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.vote-option:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+.vote-option:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+.vote-option:has(input:focus-visible) {
+    outline: 3px dashed var(--grape);
+    outline-offset: 3px;
+}
+
+.vote-option-yes:has(input:checked) {
+    background: var(--mint);
+}
+
+.vote-option-no:has(input:checked) {
+    background: var(--coral);
+    color: var(--card);
+}
+
+.vote-option-ignore:has(input:checked) {
+    background: var(--fog);
+}
+
+.vote-option:has(input:checked) {
+    transform: translate(2px, 2px) rotate(-2deg);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+/* ---------- Results ---------- */
+
+.scores {
+    overflow-x: auto; /* the table scrolls sideways on narrow screens */
+    padding: 0.25rem 0.5rem 0.75rem 0.25rem;
+    transition: opacity 0.2s ease;
+}
+
+/* While htmx fetches new scores (it adds .htmx-request to the form), fade the old ones. */
+.main:has(.preference-form.htmx-request) .scores {
+    opacity: 0.45;
+}
+
+.scores-hint,
+.scores-error {
+    display: inline-block;
+    margin: 0;
+    padding: 1rem 1.3rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    background: var(--sun);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transform: rotate(-1deg);
+}
+
+.scores-hint::before {
+    content: "✨ ";
+}
+
+.scores-error {
+    color: var(--card);
+    background: var(--coral);
+}
+
+.scores-error::before {
+    content: "🙈 ";
+}
+
+.party-scores {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--card);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.party-scores-caption {
+    margin-bottom: 0.75rem;
+    color: var(--muted);
+    font-family: var(--font-body);
+    text-align: left;
+}
+
+/* Header band. */
+.party-scores thead th {
+    padding: 0.6rem 0.75rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--card);
+    background-color: var(--grape);
+}
+
+.party-scores thead th:first-child {
+    border-top-left-radius: calc(var(--radius) - 3px);
+}
+
+.party-scores thead th:last-child {
+    border-top-right-radius: calc(var(--radius) - 3px);
+}
+
+.party-scores thead .vote-count {
+    text-align: center;
+}
+
+/* Each party is one <tbody>: a thick line above it, dashed lines between its resolution rows. */
+.party > tr > * {
+    padding: 0.6rem 0.75rem;
+    vertical-align: middle;
+}
+
+.party > tr:first-child > * {
+    border-top: var(--border);
+}
+
+.party > tr + tr > * {
+    border-top: 2px dashed var(--fog);
+}
+
+.party th.party-name {
+    border-right: 2px dashed var(--fog);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: left;
+}
+
+.party:last-of-type th.party-name {
+    border-bottom-left-radius: calc(var(--radius) - 3px);
+}
+
+.party:last-of-type > tr:last-child > td:last-child {
+    border-bottom-right-radius: calc(var(--radius) - 3px);
+}
+
+/* Medal colours for the top three parties. */
+.party:nth-of-type(1) th.party-name {
+    background-color: var(--sun);
+}
+
+.party:nth-of-type(1) th.party-name::after {
+    content: " 🏆";
+}
+
+.party:nth-of-type(2) th.party-name {
+    background-color: #e6f9ff;
+}
+
+.party:nth-of-type(3) th.party-name {
+    background-color: #ffe9e3;
+}
+
+/* Score as a big number on a fill bar; --score (0..1) is set by the template. */
+.party td.score {
+    width: 8.5rem;
+    border-right: 2px dashed var(--fog);
+}
+
+.score-value {
+    display: block;
+    padding: 0.2rem 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background:
+        linear-gradient(90deg, var(--mint) calc(var(--score, 0) * 100%), var(--paper) calc(var(--score, 0) * 100%));
+}
+
+.party td.resolution-name {
+    font-weight: 500;
+}
+
+.party td.vote-count {
+    width: 4.5rem;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 600;
+}
+
+.party td.vote-count-yes {
+    color: #11865a;
+}
+
+.party td.vote-count-no {
+    color: #d8431f;
+}
+
+.party td.vote-count-abstain {
+    color: #a07800;
+}
+
+.party td.vote-count-absent {
+    color: var(--muted);
+}
+
+/* ---------- Accessibility & motion ---------- */
+
+a:focus-visible {
+    outline: 3px dashed var(--grape);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+
+    .resolution,
+    .resolution:nth-child(odd),
+    .resolution:nth-child(even),
+    .site-title,
+    .tagline,
+    .scores-hint,
+    .scores-error,
+    .vote-option:has(input:checked) {
+        transform: none;
+    }
+}
+
+@media (max-width: 560px) {
+    body {
+        padding: 0 0.8rem 3rem;
+    }
+
+    .resolution-choice {
+        padding: 1rem;
+    }
+
+    .vote-option {
+        padding: 0.35rem 0.85rem;
+    }
 }

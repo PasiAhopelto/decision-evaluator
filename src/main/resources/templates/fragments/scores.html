@@ -34,8 +34,10 @@
             th:attr="data-party-id=${party.partyId},data-resolution-id=${votes.resolutionId}">
             <th th:if="${row.first}" scope="rowgroup" class="party-name" th:rowspan="${row.size}"
                 th:text="${party.partyName}">Party name</th>
+            <!-- --score (0..1) lets the stylesheet draw the score as a bar. -->
             <td th:if="${row.first}" class="score" th:rowspan="${row.size}"
-                th:text="${#numbers.formatPercent(party.score, 1, 0)}">50%</td>
+                th:style="|--score: ${party.score}|"><span class="score-value"
+                th:text="${#numbers.formatPercent(party.score, 1, 0)}">50%</span></td>
             <td class="resolution-name" th:text="${votes.resolutionName}">Resolution title</td>
             <td class="vote-count vote-count-yes" th:text="${votes.yes}">1</td>
             <td class="vote-count vote-count-no" th:text="${votes.no}">0</td>
