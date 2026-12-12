@@ -8,24 +8,21 @@
     on it. The party's name and score are in the first row and span all of its rows.
 -->
 <th:block th:fragment="scores">
-    <p th:if="${parties == null}" class="scores-hint">
-        Choose Yes or No on at least one resolution to see how the parties' votes match yours.
-    </p>
-    <table th:if="${parties != null}" class="party-scores">
+    <p th:if="${parties == null}" class="scores-hint" th:text="#{scores.hint}">Valitse Kyllä tai Ei.</p>
+    <table th:if="${parties != null}" class="party-scores" th:attr="data-preference-count=${preferenceCount}">
         <caption class="party-scores-caption">
-            Parties by how closely their members' votes match yours, best match first
-            (<span class="preference-count" th:text="${preferenceCount}">2</span> resolution(s) compared),
-            with how the party's members voted on each resolution
+            <span th:text="#{scores.caption}">Puolueet</span>
+            (<span class="preference-summary" th:text="#{scores.compared(${preferenceCount})}">2 päätöstä verrattu</span>)
         </caption>
         <thead>
         <tr>
-            <th scope="col" class="party-name">Party</th>
-            <th scope="col" class="score">Score</th>
-            <th scope="col" class="resolution-name">Resolution</th>
-            <th scope="col" class="vote-count vote-count-yes">Yes</th>
-            <th scope="col" class="vote-count vote-count-no">No</th>
-            <th scope="col" class="vote-count vote-count-abstain">Abstain</th>
-            <th scope="col" class="vote-count vote-count-absent">Absent</th>
+            <th scope="col" class="party-name" th:text="#{scores.party}">Puolue</th>
+            <th scope="col" class="score" th:text="#{scores.score}">Vastaavuus</th>
+            <th scope="col" class="resolution-name" th:text="#{scores.resolution}">Päätös</th>
+            <th scope="col" class="vote-count vote-count-yes" th:text="#{scores.yes}">Kyllä</th>
+            <th scope="col" class="vote-count vote-count-no" th:text="#{scores.no}">Ei</th>
+            <th scope="col" class="vote-count vote-count-abstain" th:text="#{scores.abstain}">Tyhjä</th>
+            <th scope="col" class="vote-count vote-count-absent" th:text="#{scores.absent}">Poissa</th>
         </tr>
         </thead>
         <tbody th:each="party : ${parties}" class="party"

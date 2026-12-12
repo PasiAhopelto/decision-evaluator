@@ -26,6 +26,12 @@ them fails the build.
   (members, scores) and is what the UI uses; there is no JSON REST API. Read data through
   the read-only Spring Data repositories in `domain` (they extend `Repository`, not
   `JpaRepository`). Invalid requests are logged and shown as an HTML error fragment.
+- Languages: the UI is Finnish by default, with English and Swedish (`config.LocaleConfig`,
+  `?lang=fi|en|sv`, remembered in the `lang` cookie). Never hard-code UI text: put it in
+  `messages.properties` (Finnish), `messages_en.properties` and `messages_sv.properties`, with
+  the same keys in all three (`MessagesTests` checks). Messages always use MessageFormat, so
+  write apostrophes as `''`. Errors shown to users carry a message code
+  (`InvalidRequestException`); logs stay in English.
 - UI phases are specified in `doc/ui-specification-phase-*.txt`. Keep markup plain and
   semantic with class names on the elements, so styling can be added without changing it.
 

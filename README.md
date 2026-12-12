@@ -19,6 +19,9 @@ Then open http://localhost:8080
 
 ## Using the app
 
+The UI is in Finnish by default; switch to English or Swedish from the header (or with
+`?lang=en` / `?lang=sv`). The choice is remembered in a cookie.
+
 The home page lists the resolutions. Choose Yes or No on the ones you have an opinion on
 (the rest stay on Ignore); after every change the parties are ranked by how closely their
 members' votes match your choices. Scoring is defined in `doc/data-queries.txt`.

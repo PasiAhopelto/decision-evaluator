@@ -1,18 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html lang="fi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: layout(~{::title}, ~{::main})}">
 <head>
-    <title>Decision Evaluator</title>
+    <title th:text="#{app.title}">Päätösvertailija</title>
 </head>
 <body>
 <main id="main" class="main">
     <section id="resolutions" class="resolutions">
-        <h2 class="section-title">Resolutions</h2>
-        <p class="instructions">
-            How would you have voted? Choose Yes or No on any resolutions you have an opinion on;
-            ignored resolutions are left out. The parties are ranked by how closely their members'
-            votes match your choices.
-        </p>
+        <h2 class="section-title" th:text="#{resolutions.title}">Päätökset</h2>
+        <p class="instructions" th:text="#{resolutions.instructions}">Miten olisit äänestänyt?</p>
         <!-- Any change in the form fetches the party ranking (fragments/scores.html) into #scores. -->
         <form id="preference-form" class="preference-form"
               th:hx-get="@{/ui/scores}" hx-trigger="change" hx-target="#scores" hx-swap="innerHTML">
@@ -25,13 +21,16 @@
                            th:text="${resolution.description}">Resolution description</p>
                         <div class="vote-options">
                             <label class="vote-option vote-option-yes">
-                                <input type="radio" th:name="${resolution.id}" value="YES"> Yes
+                                <input type="radio" th:name="${resolution.id}" value="YES">
+                                <span th:text="#{vote.yes}">Kyllä</span>
                             </label>
                             <label class="vote-option vote-option-no">
-                                <input type="radio" th:name="${resolution.id}" value="NO"> No
+                                <input type="radio" th:name="${resolution.id}" value="NO">
+                                <span th:text="#{vote.no}">Ei</span>
                             </label>
                             <label class="vote-option vote-option-ignore">
-                                <input type="radio" th:name="${resolution.id}" value="IGNORE" checked> Ignore
+                                <input type="radio" th:name="${resolution.id}" value="IGNORE" checked>
+                                <span th:text="#{vote.ignore}">Ohita</span>
                             </label>
                         </div>
                     </fieldset>
@@ -41,7 +40,7 @@
     </section>
 
     <section id="results" class="results" aria-live="polite">
-        <h2 class="section-title">Parties</h2>
+        <h2 class="section-title" th:text="#{parties.title}">Puolueet</h2>
         <div id="scores" class="scores" th:insert="~{fragments/scores :: scores}"></div>
     </section>
 </main>

@@ -1,13 +1,11 @@
 package com.example.decisionevaluator.query;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Creates the exceptions thrown for invalid requests, writing each one to the error log first. The UI
- * turns them into an HTML error fragment ({@code HomeController#error}).
+ * Creates the exceptions thrown for invalid requests, writing each one to the error log (in English)
+ * first. The UI turns them into an HTML error fragment in the user's language
+ * ({@code HomeController#error}).
  */
 @Slf4j
 final class RequestErrors {
@@ -15,12 +13,12 @@ final class RequestErrors {
     private RequestErrors() {
     }
 
-    static ResponseStatusException badRequest(String message) {
-        return logged(HttpStatus.BAD_REQUEST, message);
-    }
-
-    private static ResponseStatusException logged(HttpStatus status, String message) {
-        log.error("{} {}: {}", status.value(), status.getReasonPhrase(), message);
-        return new ResponseStatusException(status, message);
+    /**
+     * @param messageCode key in messages*.properties; its arguments are {@code messageArguments}
+     * @param englishMessage the same message in English, for the log
+     */
+    static InvalidRequestException badRequest(String messageCode, String englishMessage, Object... messageArguments) {
+        log.error("400 Bad Request: {}", englishMessage);
+        return new InvalidRequestException(messageCode, englishMessage, messageArguments);
     }
 }
