@@ -450,6 +450,104 @@ caption {
     color: var(--muted);
 }
 
+/* ---------- Wide screens (laptops and up): choices left, ranking pinned right ---------- */
+
+/*
+ * The ranking sits next to the resolutions and stays in view (sticky) while the user scrolls through
+ * them, so every choice visibly re-ranks the parties beside it. The header shrinks to one line and the
+ * ranking table gets denser to fit its column. Narrower screens keep the stacked layout above.
+ */
+@media (min-width: 1100px) {
+    body {
+        max-width: 1480px;
+        padding: 0 2rem 3rem;
+    }
+
+    .site-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.25rem;
+        padding: 1.25rem 0 1.5rem;
+        text-align: left;
+    }
+
+    .site-title {
+        font-size: 2.5rem;
+    }
+
+    .tagline {
+        margin: 0;
+    }
+
+    .main {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+        gap: 2.5rem;
+        align-items: start;
+    }
+
+    .results {
+        position: sticky;
+        top: 1rem;
+        max-height: calc(100vh - 2rem);
+        overflow-y: auto; /* many resolutions: the ranking scrolls inside its column */
+        padding: 0 12px 12px 0; /* room for the sticker shadow */
+    }
+
+    .results .section-title {
+        margin-bottom: 0.5rem;
+    }
+
+    .party-scores-caption {
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+        line-height: 1.35;
+    }
+
+    .party-scores {
+        min-width: 0;
+        font-size: 0.95rem;
+        table-layout: fixed; /* the header widths below are binding */
+    }
+
+    /* Fixed widths for name, score and counts so resolution titles get the rest of the row. */
+    .party-scores th.party-name {
+        width: 10rem;
+    }
+
+    .party-scores thead th {
+        padding: 0.45rem 0.5rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.04em;
+    }
+
+    .party > tr > * {
+        padding: 0.3rem 0.5rem;
+    }
+
+    .party th.party-name {
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .party-scores .score {
+        width: 6rem;
+    }
+
+    .score-value {
+        padding: 0.1rem 0.4rem;
+        font-size: 1.05rem;
+    }
+
+    .party-scores .vote-count {
+        width: 3.6rem;
+    }
+
+    .scores {
+        padding: 0.25rem 0 0.25rem 0.25rem;
+    }
+}
+
 /* ---------- Accessibility & motion ---------- */
 
 a:focus-visible {
