@@ -8,7 +8,6 @@
 <main id="main" class="main">
     <section id="resolutions" class="resolutions">
         <h2 class="section-title" th:text="#{resolutions.title}">Päätökset</h2>
-        <p class="instructions" th:text="#{resolutions.instructions}">Miten olisit äänestänyt?</p>
         <!-- Any change in the form fetches the party ranking (fragments/scores.html) into #scores. -->
         <form id="preference-form" class="preference-form"
               th:hx-get="@{/ui/scores}" hx-trigger="change" hx-target="#scores" hx-swap="innerHTML">
