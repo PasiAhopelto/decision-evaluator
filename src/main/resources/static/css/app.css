@@ -310,9 +310,16 @@ caption {
 /* ---------- Results ---------- */
 
 .scores {
-    overflow-x: auto; /* the table scrolls sideways on narrow screens */
-    padding: 0.25rem 0.5rem 0.75rem 0.25rem;
+    padding: 0.25rem 0.75rem 0.75rem 0.25rem; /* room for the tilt and the offset sticker shadow */
     transition: opacity 0.2s ease;
+}
+
+/*
+ * Only the ranking table scrolls sideways (on narrow screens). Any overflow other than visible also
+ * clips vertically, so the tilted hint and error notes are left unclipped.
+ */
+.scores:has(.party-scores) {
+    overflow-x: auto;
 }
 
 /* While htmx fetches new scores (it adds .htmx-request to the form), fade the old ones. */
@@ -586,7 +593,7 @@ caption {
     }
 
     .scores {
-        padding: 0.25rem 0 0.25rem 0.25rem;
+        padding: 0.25rem 10px 12px 0.25rem; /* room for the 6px sticker shadow */
     }
 }
 
