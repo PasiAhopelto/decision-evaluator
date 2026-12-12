@@ -160,12 +160,6 @@ caption {
     background: var(--mint);
 }
 
-.instructions {
-    max-width: 60ch;
-    margin: 0 0 1.5rem;
-    color: var(--muted);
-}
-
 /* ---------- Resolution cards ---------- */
 
 .resolution-list {
