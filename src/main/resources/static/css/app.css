@@ -95,6 +95,39 @@ caption {
     transform: rotate(1.5deg);
 }
 
+/* ---------- Language switcher ---------- */
+
+.language-switcher {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 1rem;
+}
+
+.language-option {
+    padding: 0.15rem 0.7rem;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.language-option:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+}
+
+.language-option.is-current {
+    background: var(--sun);
+    transform: rotate(-3deg);
+}
+
 /* ---------- Sections ---------- */
 
 .main {
@@ -480,6 +513,10 @@ caption {
         margin: 0;
     }
 
+    .language-switcher {
+        margin: 0 0 0 auto; /* to the right end of the one-line header */
+    }
+
     .main {
         grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
         gap: 2.5rem;
@@ -541,6 +578,11 @@ caption {
 
     .party-scores .vote-count {
         width: 3.6rem;
+    }
+
+    /* Room for the longest translation (sv "Från-/varande", which breaks at its soft hyphen). */
+    .party-scores .vote-count-absent {
+        width: 4.6rem;
     }
 
     .scores {

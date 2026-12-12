@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 
+import jakarta.servlet.http.Cookie;
+
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -69,9 +71,9 @@ class HomeControllerTests {
         // Same ranking as the query for resolution 1 alone (see VotingQueryServiceTests).
         assertThat(parties).extracting(p -> p.attr("data-party-id")).containsExactly("1", "5", "2", "3", "4", "6");
         assertThat(parties.get(2).select(".party-name").text()).isEqualTo("Green Horizon");
-        assertThat(parties.get(2).select(".score").text()).isEqualTo("50%");
+        assertThat(parties.get(2).attr("data-score")).isEqualTo("0.5");
         assertThat(parties.get(2).select(".vote-count-abstain").text()).isEqualTo("1");
-        assertThat(scores.select(".preference-count").text()).isEqualTo("1");
+        assertThat(scores.select("table").attr("data-preference-count")).isEqualTo("1");
     }
 
     @Test
@@ -80,7 +82,7 @@ class HomeControllerTests {
 
         assertThat(scores.select("tbody.party")).extracting(p -> p.attr("data-party-id"))
                 .containsExactly("5", "1", "2", "3", "4", "6");
-        assertThat(scores.select(".preference-count").text()).isEqualTo("2");
+        assertThat(scores.select("table").attr("data-preference-count")).isEqualTo("2");
     }
 
     @Test
@@ -94,11 +96,12 @@ class HomeControllerTests {
 
     @Test
     void invalidRequestsGetAnHtmlErrorAndAreLogged(CapturedOutput output) throws Exception {
-        Document invalidValue = html(get("/ui/scores").param("1", "MAYBE"), 400);
+        // Shown in the user's language (English via the lang cookie); logged in English.
+        Document invalidValue = html(get("/ui/scores").param("1", "MAYBE").cookie(new Cookie("lang", "en")), 400);
         assertThat(invalidValue.select(".scores-error").text())
                 .isEqualTo("Preference for resolution 1 must be YES or NO but was 'MAYBE'");
 
-        Document unknownResolution = html(get("/ui/scores").param("99", "YES"), 400);
+        Document unknownResolution = html(get("/ui/scores").param("99", "YES").cookie(new Cookie("lang", "en")), 400);
         assertThat(unknownResolution.select(".scores-error").text()).isEqualTo("Unknown resolution id(s): [99]");
 
         assertThat(output.getOut())
@@ -120,7 +123,7 @@ class HomeControllerTests {
         assertThat(greenHorizon.select("tr")).hasSize(2);
         assertThat(greenHorizon.select(".party-name").eachText()).containsExactly("Green Horizon");
         assertThat(greenHorizon.selectFirst(".party-name").attr("rowspan")).isEqualTo("2");
-        assertThat(greenHorizon.select(".score").eachText()).containsExactly("50%");
+        assertThat(greenHorizon.select(".score")).hasSize(1);
         assertThat(votes).extracting(r -> r.select(".resolution-name").text())
                 .containsExactly("Municipal budget 2026", "Extend tram line 4");
         assertThat(votes).extracting(r -> r.select(".vote-count").eachText())

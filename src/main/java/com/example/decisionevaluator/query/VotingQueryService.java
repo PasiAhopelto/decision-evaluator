@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.example.decisionevaluator.query.QueryResults.PartyScore;
 import com.example.decisionevaluator.query.QueryResults.ResolutionScore;
@@ -47,7 +46,7 @@ public class VotingQueryService {
     /**
      * Scores every party against the user's preference (resolution id to YES or NO), best match first.
      *
-     * @throws ResponseStatusException 400 if a resolution id does not exist
+     * @throws InvalidRequestException 400 if a resolution id does not exist
      */
     public List<PartyScore> scoreParties(Map<Long, VoteValue> preference) {
         Map<Long, Resolution> preferred = resolutions.findAllByIdIn(preference.keySet()).stream()
@@ -55,7 +54,8 @@ public class VotingQueryService {
         Set<Long> unknown = new TreeSet<>(preference.keySet());
         unknown.removeAll(preferred.keySet());
         if (!unknown.isEmpty()) {
-            throw RequestErrors.badRequest("Unknown resolution id(s): " + unknown);
+            throw RequestErrors.badRequest("error.preference.unknownResolutions", "Unknown resolution id(s): " + unknown,
+                    unknown.toString());
         }
 
         // Same order as the resolutions are listed to the user.

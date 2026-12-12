@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
+<html lang="fi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,8 +9,20 @@
 </head>
 <body>
 <header class="site-header">
-    <h1 class="site-title"><a th:href="@{/}">Decision Evaluator</a></h1>
-    <p class="tagline">Which party votes like you?</p>
+    <h1 class="site-title"><a th:href="@{/}" th:text="#{app.title}">Päätösvertailija</a></h1>
+    <p class="tagline" th:text="#{app.tagline}">Mikä puolue äänestää kuten sinä?</p>
+    <!-- Language names are written in their own language; ?lang= switches and remembers the choice. -->
+    <nav class="language-switcher" th:aria-label="#{language.switcher}">
+        <a class="language-option" th:href="@{/(lang='fi')}" hreflang="fi" lang="fi"
+           th:classappend="${#locale.language == 'fi'} ? 'is-current'"
+           th:aria-current="${#locale.language == 'fi'} ? 'page' : null">Suomi</a>
+        <a class="language-option" th:href="@{/(lang='en')}" hreflang="en" lang="en"
+           th:classappend="${#locale.language == 'en'} ? 'is-current'"
+           th:aria-current="${#locale.language == 'en'} ? 'page' : null">English</a>
+        <a class="language-option" th:href="@{/(lang='sv')}" hreflang="sv" lang="sv"
+           th:classappend="${#locale.language == 'sv'} ? 'is-current'"
+           th:aria-current="${#locale.language == 'sv'} ? 'page' : null">Svenska</a>
+    </nav>
 </header>
 <main th:replace="${content}"></main>
 </body>
