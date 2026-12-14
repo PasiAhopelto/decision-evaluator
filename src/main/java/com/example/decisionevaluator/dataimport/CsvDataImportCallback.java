@@ -27,10 +27,9 @@ import lombok.extern.slf4j.Slf4j;
  * schema. Spring Boot registers this bean with Flyway, and JPA starts only after Flyway, so the data is
  * in place before the application serves anything. Any problem with a file stops startup.
  *
- * <p>Files are imported in dependency order (parties, representatives, resolutions, votes, then party memberships; votes
- * and memberships refer to rows imported before them). Writes go through a
- * {@link JdbcTemplate} bound to Flyway's own connection, so the import runs in the same transaction as
- * the migration callback.
+ * <p>Files are imported in dependency order: parties and resolutions, then party votes, which refer
+ * to both. Writes go through a {@link JdbcTemplate} bound to Flyway's own connection, so the import
+ * runs in the same transaction as the migration callback.
  *
  * <p>A table that already contains rows is left untouched, so the import also behaves safely on a
  * persistent database. With the in-memory H2 database the tables are always empty at startup.
@@ -40,10 +39,8 @@ import lombok.extern.slf4j.Slf4j;
 public class CsvDataImportCallback implements Callback {
 
     static final String PARTIES_CSV = "data/parties.csv";
-    static final String REPRESENTATIVES_CSV = "data/representatives.csv";
     static final String RESOLUTIONS_CSV = "data/resolutions.csv";
-    static final String VOTES_CSV = "data/votes.csv";
-    static final String PARTY_MEMBERSHIPS_CSV = "data/party_memberships.csv";
+    static final String PARTY_VOTES_CSV = "data/party_votes.csv";
 
     @Override
     public boolean supports(Event event, Context context) {
@@ -67,13 +64,6 @@ public class CsvDataImportCallback implements Callback {
                     ps.setString(2, row.name());
                 });
 
-        importTable(jdbc, "representative", REPRESENTATIVES_CSV, RepresentativeCsvReader::read,
-                "INSERT INTO representative (id, name) VALUES (?, ?)",
-                (ps, row) -> {
-                    ps.setLong(1, row.id());
-                    ps.setString(2, row.name());
-                });
-
         importTable(jdbc, "resolution", RESOLUTIONS_CSV, ResolutionCsvReader::read,
                 "INSERT INTO resolution (id, title, description, resolution_date) VALUES (?, ?, ?, ?)",
                 (ps, row) -> {
@@ -84,27 +74,19 @@ public class CsvDataImportCallback implements Callback {
                 });
 
         Set<Long> resolutionIds = ids(jdbc, "resolution");
-        Set<Long> representativeIds = ids(jdbc, "representative");
-        importTable(jdbc, "vote", VOTES_CSV,
-                (reader, source) -> VoteCsvReader.read(reader, source, resolutionIds, representativeIds),
-                "INSERT INTO vote (id, resolution_id, representative_id, vote_value) VALUES (?, ?, ?, ?)",
+        Set<Long> partyIds = ids(jdbc, "party");
+        importTable(jdbc, "party_vote", PARTY_VOTES_CSV,
+                (reader, source) -> PartyVoteCsvReader.read(reader, source, resolutionIds, partyIds),
+                "INSERT INTO party_vote (id, resolution_id, party_id, yes_votes, no_votes, abstain_votes, absent_votes)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (ps, row) -> {
                     ps.setLong(1, row.id());
                     ps.setLong(2, row.resolutionId());
-                    ps.setLong(3, row.representativeId());
-                    ps.setString(4, row.value().name());
-                });
-
-        Set<Long> partyIds = ids(jdbc, "party");
-        importTable(jdbc, "party_membership", PARTY_MEMBERSHIPS_CSV,
-                (reader, source) -> PartyMembershipCsvReader.read(reader, source, representativeIds, partyIds),
-                "INSERT INTO party_membership (id, representative_id, party_id, start_date, end_date) VALUES (?, ?, ?, ?, ?)",
-                (ps, row) -> {
-                    ps.setLong(1, row.id());
-                    ps.setLong(2, row.representativeId());
                     ps.setLong(3, row.partyId());
-                    ps.setDate(4, Date.valueOf(row.startDate()));
-                    ps.setDate(5, row.endDate() == null ? null : Date.valueOf(row.endDate()));
+                    ps.setInt(4, row.yes());
+                    ps.setInt(5, row.no());
+                    ps.setInt(6, row.abstain());
+                    ps.setInt(7, row.absent());
                 });
     }
 

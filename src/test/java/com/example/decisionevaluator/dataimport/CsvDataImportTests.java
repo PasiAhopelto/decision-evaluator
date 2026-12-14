@@ -19,13 +19,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.decisionevaluator.dataimport.PartyCsvReader.PartyRow;
-import com.example.decisionevaluator.dataimport.PartyMembershipCsvReader.PartyMembershipRow;
-import com.example.decisionevaluator.dataimport.RepresentativeCsvReader.RepresentativeRow;
 import com.example.decisionevaluator.dataimport.ResolutionCsvReader.ResolutionRow;
-import com.example.decisionevaluator.dataimport.VoteCsvReader.VoteRow;
+import com.example.decisionevaluator.dataimport.PartyVoteCsvReader.PartyVoteRow;
 import com.example.decisionevaluator.domain.Party;
-import com.example.decisionevaluator.domain.Representative;
-import com.example.decisionevaluator.domain.VoteValue;
+import com.example.decisionevaluator.domain.PartyVote;
+import com.example.decisionevaluator.domain.Resolution;
 
 /** The real CSV files in data/ are valid and are in the database once the application has started. */
 @SpringBootTest
@@ -55,13 +53,6 @@ class CsvDataImportTests {
     }
 
     @Test
-    void representativesAreImported() throws Exception {
-        assertThat(jdbc.query("SELECT id, name FROM representative" + IMPORTED,
-                (rs, i) -> new RepresentativeRow(rs.getLong("id"), rs.getString("name"))))
-                .containsExactlyElementsOf(readFile(CsvDataImportCallback.REPRESENTATIVES_CSV, RepresentativeCsvReader::read));
-    }
-
-    @Test
     void resolutionsAreImported() throws Exception {
         List<ResolutionRow> expected = readFile(CsvDataImportCallback.RESOLUTIONS_CSV, ResolutionCsvReader::read);
         assertThat(jdbc.query("SELECT id, title, description, resolution_date FROM resolution" + IMPORTED,
@@ -72,39 +63,27 @@ class CsvDataImportTests {
     }
 
     @Test
-    void votesAreImported() throws Exception {
+    void partyVotesAreImported() throws Exception {
         List<Long> resolutionIds = jdbc.queryForList("SELECT id FROM resolution", Long.class);
-        List<Long> representativeIds = jdbc.queryForList("SELECT id FROM representative", Long.class);
-        List<VoteRow> expected = readFile(CsvDataImportCallback.VOTES_CSV, (reader, source) ->
-                VoteCsvReader.read(reader, source, new HashSet<>(resolutionIds), new HashSet<>(representativeIds)));
-
-        assertThat(jdbc.query("SELECT id, resolution_id, representative_id, vote_value FROM vote" + IMPORTED,
-                (rs, i) -> new VoteRow(rs.getLong("id"), rs.getLong("resolution_id"), rs.getLong("representative_id"),
-                        VoteValue.valueOf(rs.getString("vote_value")))))
-                .containsExactlyElementsOf(expected);
-    }
-
-    @Test
-    void partyMembershipsAreImported() throws Exception {
-        List<Long> representativeIds = jdbc.queryForList("SELECT id FROM representative", Long.class);
         List<Long> partyIds = jdbc.queryForList("SELECT id FROM party", Long.class);
-        List<PartyMembershipRow> expected = readFile(CsvDataImportCallback.PARTY_MEMBERSHIPS_CSV, (reader, source) ->
-                PartyMembershipCsvReader.read(reader, source, new HashSet<>(representativeIds), new HashSet<>(partyIds)));
+        List<PartyVoteRow> expected = readFile(CsvDataImportCallback.PARTY_VOTES_CSV, (reader, source) ->
+                PartyVoteCsvReader.read(reader, source, new HashSet<>(resolutionIds), new HashSet<>(partyIds)));
 
-        assertThat(jdbc.query("SELECT id, representative_id, party_id, start_date, end_date FROM party_membership" + IMPORTED,
-                (rs, i) -> new PartyMembershipRow(rs.getLong("id"), rs.getLong("representative_id"), rs.getLong("party_id"),
-                        rs.getObject("start_date", LocalDate.class), rs.getObject("end_date", LocalDate.class))))
+        assertThat(jdbc.query("SELECT id, resolution_id, party_id, yes_votes, no_votes, abstain_votes, absent_votes"
+                + " FROM party_vote" + IMPORTED,
+                (rs, i) -> new PartyVoteRow(rs.getLong("id"), rs.getLong("resolution_id"), rs.getLong("party_id"),
+                        rs.getInt("yes_votes"), rs.getInt("no_votes"), rs.getInt("abstain_votes"), rs.getInt("absent_votes"))))
                 .containsExactlyElementsOf(expected);
-        assertThat(expected).anyMatch(m -> m.endDate() == null).anyMatch(m -> m.endDate() != null);
     }
 
     @Test
     @Transactional
-    void importedMembershipsAreReadableThroughEntities() {
-        // representatives.csv / party_memberships.csv: representative 1 moved from party 1 to party 2 on 2025-06-30.
-        Representative representative = entityManager.find(Representative.class, 1L);
-        assertThat(representative.currentParty()).map(Party::getId).hasValue(2L);
-        assertThat(representative.partyOn(LocalDate.of(2024, 1, 1))).map(Party::getId).hasValue(1L);
-        assertThat(entityManager.find(Representative.class, 8L).currentParty()).isEmpty();
+    void importedPartyVotesAreReadableThroughEntities() {
+        // party_votes.csv: Green Horizon (party 2) on resolution 1: 1 YES, 1 ABSTAIN.
+        Resolution budget = entityManager.find(Resolution.class, 1L);
+        PartyVote greenHorizon = budget.partyVoteOf(entityManager.find(Party.class, 2L)).orElseThrow();
+
+        assertThat(new int[] {greenHorizon.getYes(), greenHorizon.getNo(), greenHorizon.getAbstain(), greenHorizon.getAbsent()})
+                .containsExactly(1, 0, 1, 0);
     }
 }

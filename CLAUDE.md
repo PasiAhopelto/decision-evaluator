@@ -23,7 +23,7 @@ them fails the build.
 - UI: Thymeleaf pages plus htmx. Endpoints called by htmx return HTML fragments
   (`templates/fragments/`), not JSON.
 - Queries: `query.VotingQueryService` implements the definitions in `doc/data-queries.txt`
-  (members, scores) and is what the UI uses; there is no JSON REST API. Read data through
+  (party votes, scores) and is what the UI uses; there is no JSON REST API. Read data through
   the read-only Spring Data repositories in `domain` (they extend `Repository`, not
   `JpaRepository`). Invalid requests are logged and shown as an HTML error fragment.
 - Languages: the UI is Finnish by default, with English and Swedish (`config.LocaleConfig`,
@@ -54,7 +54,8 @@ them fails the build.
 - JPA entities are read-only: `@Immutable`, no setters, no public constructors, no
   cascades, unmodifiable collections. `equals` compares `getId()` so it works with
   Hibernate proxies.
-- Votes are final once cast.
+- The data model has no representatives: each party's YES / NO / ABSTAIN / ABSENT counts per
+  resolution (`party_vote`, `party_votes.csv`) are all that is stored (`doc/data-model.txt`).
 - Sample data in the repository is fictional.
 
 ## Pull requests

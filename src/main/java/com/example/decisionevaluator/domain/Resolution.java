@@ -29,18 +29,16 @@ public class Resolution {
     @Column(name = "resolution_date")
     private LocalDate date;
 
+    /** Each party's vote counts on this resolution (at most one per party). */
     @OneToMany(mappedBy = "resolution")
-    private List<Vote> votes;
+    private List<PartyVote> partyVotes;
 
     protected Resolution() {
     }
 
-    public Optional<Vote> voteOf(Representative representative) {
-        return votes.stream().filter(v -> v.getRepresentative().equals(representative)).findFirst();
-    }
-
-    public long countVotes(VoteValue value) {
-        return votes.stream().filter(v -> v.getValue() == value).count();
+    /** {@code party}'s vote counts on this resolution, if any were recorded. */
+    public Optional<PartyVote> partyVoteOf(Party party) {
+        return partyVotes.stream().filter(v -> v.getParty().equals(party)).findFirst();
     }
 
     public Long getId() {
@@ -59,8 +57,8 @@ public class Resolution {
         return date;
     }
 
-    public List<Vote> getVotes() {
-        return Collections.unmodifiableList(votes);
+    public List<PartyVote> getPartyVotes() {
+        return Collections.unmodifiableList(partyVotes);
     }
 
     @Override
