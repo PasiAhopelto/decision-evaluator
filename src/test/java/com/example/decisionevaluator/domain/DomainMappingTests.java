@@ -24,43 +24,35 @@ class DomainMappingTests {
     private EntityManager em;
 
     @Test
-    void membershipHistoryIsReadFromDatabase() {
-        Representative alice = em.find(Representative.class, 101L);
-
-        assertThat(alice.getMemberships()).extracting(m -> m.getParty().getName())
-                .containsExactly("First Party", "Second Party");
-        assertThat(alice.getMemberships().get(0).getEndDate()).isEqualTo(LocalDate.of(2025, 6, 30));
-        assertThat(alice.currentParty()).map(Party::getName).hasValue("Second Party");
-        assertThat(alice.partyOn(LocalDate.of(2025, 3, 1))).map(Party::getName).hasValue("First Party");
-        assertThat(alice.partyOn(LocalDate.of(2024, 12, 31))).isEmpty();
-
-        assertThat(em.find(Representative.class, 103L).currentParty()).isEmpty();
-        assertThat(em.find(Party.class, 101L).getMemberships()).extracting(m -> m.getRepresentative().getName())
-                .containsExactlyInAnyOrder("Alice", "Bob");
-    }
-
-    @Test
-    void votesAreReadFromDatabase() {
+    void partyVoteCountsAreReadFromDatabase() {
         Resolution budget = em.find(Resolution.class, 101L);
 
         assertThat(budget.getTitle()).isEqualTo("Budget 2026");
         assertThat(budget.getDate()).isEqualTo(LocalDate.of(2026, 1, 15));
-        assertThat(budget.getVotes()).hasSize(3);
-        assertThat(budget.countVotes(VoteValue.YES)).isEqualTo(1);
-        assertThat(budget.countVotes(VoteValue.ABSTAIN)).isEqualTo(1);
-        assertThat(budget.voteOf(em.find(Representative.class, 102L))).map(Vote::getValue).hasValue(VoteValue.NO);
+        assertThat(budget.getPartyVotes()).hasSize(2);
+
+        PartyVote first = budget.partyVoteOf(em.find(Party.class, 101L)).orElseThrow();
+        assertThat(first.getParty().getName()).isEqualTo("First Party");
+        assertThat(first.getResolution()).isEqualTo(budget);
+        assertThat(new int[] {first.getYes(), first.getNo(), first.getAbstain(), first.getAbsent()})
+                .containsExactly(12, 3, 1, 0);
+        assertThat(budget.partyVoteOf(em.find(Party.class, 102L))).map(PartyVote::getAbsent).hasValue(1);
+    }
+
+    @Test
+    void partyWithoutRecordedCountsHasNoPartyVote() {
+        assertThat(em.find(Resolution.class, 101L).partyVoteOf(em.find(Party.class, 103L))).isEmpty();
     }
 
     @Test
     void collectionsCannotBeModified() {
         Resolution budget = em.find(Resolution.class, 101L);
-        assertThatThrownBy(() -> budget.getVotes().clear()).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> budget.getPartyVotes().clear()).isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
     void bulkUpdatesThroughJpaAreRejected() {
-        assertThatThrownBy(() -> em.createQuery("UPDATE Vote v SET v.value = :value")
-                .setParameter("value", VoteValue.NO).executeUpdate())
+        assertThatThrownBy(() -> em.createQuery("UPDATE PartyVote v SET v.yes = 0").executeUpdate())
                 .isInstanceOf(RuntimeException.class);
         assertThatThrownBy(() -> em.createQuery("UPDATE Party p SET p.name = 'Renamed'").executeUpdate())
                 .isInstanceOf(RuntimeException.class);

@@ -110,8 +110,8 @@ class HomeControllerTests {
     }
 
     /*
-     * Green Horizon (party 2) members: rep 1 and rep 5. Resolution 1: rep 1 YES, rep 5 ABSTAIN.
-     * Resolution 2: rep 1 NO, rep 5 YES. Representatives themselves are not listed.
+     * party_votes.csv, Green Horizon (party 2): resolution 1: 1 YES, 1 ABSTAIN; resolution 2: 1 YES, 1 NO.
+     * Only per-party counts exist; there is no representative data.
      */
     @Test
     void eachPartyShowsItsVotesOnEveryChosenResolution() throws Exception {
@@ -134,7 +134,7 @@ class HomeControllerTests {
         assertThat(scores.select(".representative, [data-representative-id]")).isEmpty();
     }
 
-    /** Party 6's member has no vote on resolution 2: it shows as absent. */
+    /** party_votes.csv: party 6 has 1 ABSENT vote on resolution 2. */
     @Test
     void absentVotesAreShownPerResolution() throws Exception {
         Document scores = html(get("/ui/scores").param("2", "NO"), 200);

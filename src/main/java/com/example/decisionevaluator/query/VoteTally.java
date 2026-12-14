@@ -1,6 +1,9 @@
 package com.example.decisionevaluator.query;
 
-/** Counts member votes and how many of them match the user's preference. */
+import com.example.decisionevaluator.domain.PartyVote;
+import com.example.decisionevaluator.domain.VoteValue;
+
+/** Adds up a party's vote counts and how many of those votes match the user's preference. */
 final class VoteTally {
 
     int yes;
@@ -9,16 +12,13 @@ final class VoteTally {
     int absent;
     int matches;
 
-    void add(MemberVote vote, boolean matchesPreference) {
-        switch (vote) {
-            case YES -> yes++;
-            case NO -> no++;
-            case ABSTAIN -> abstain++;
-            case ABSENT -> absent++;
-        }
-        if (matchesPreference) {
-            matches++;
-        }
+    /** Adds one party's counts on one resolution; the votes equal to {@code preference} match. */
+    void add(PartyVote votes, VoteValue preference) {
+        yes += votes.getYes();
+        no += votes.getNo();
+        abstain += votes.getAbstain();
+        absent += votes.getAbsent();
+        matches += preference == VoteValue.YES ? votes.getYes() : votes.getNo();
     }
 
     void addAll(VoteTally other) {
@@ -35,8 +35,8 @@ final class VoteTally {
 
     /**
      * Share of counted votes that match, between 0 and 1. ABSTAIN and ABSENT never match but are
-     * counted. 0 when there were no votes to compare: for the user, a party with no members gives
-     * no support, the same as a party whose members were all absent.
+     * counted. 0 when there were no votes to compare: for the user, a party that gave no votes gives no
+     * support, the same as a party whose votes were all ABSENT.
      */
     double score() {
         return total() == 0 ? 0.0 : (double) matches / total();

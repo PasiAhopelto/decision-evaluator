@@ -1,8 +1,7 @@
 package com.example.decisionevaluator.domain;
 
-/** Stored as its name in {@code vote.vote_value}; must match the ck_vote_value check constraint. */
+/** How the user would have voted on a resolution: their preference. */
 public enum VoteValue {
     YES,
-    NO,
-    ABSTAIN
+    NO
 }

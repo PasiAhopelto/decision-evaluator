@@ -6,9 +6,7 @@ import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 import org.apache.commons.csv.CSVFormat;
@@ -67,11 +65,6 @@ final class CsvRows {
             this.where = where;
         }
 
-        /** File and line of this row, e.g. "data/votes.csv line 3", for error messages. */
-        String location() {
-            return where;
-        }
-
         CsvImportException error(String message) {
             return new CsvImportException(where + ": " + message);
         }
@@ -109,18 +102,9 @@ final class CsvRows {
 
         /** An ISO-8601 date (yyyy-MM-dd). */
         LocalDate date(String column) {
-            LocalDate date = optionalDate(column);
-            if (date == null) {
-                throw error(column + " is empty");
-            }
-            return date;
-        }
-
-        /** An ISO-8601 date (yyyy-MM-dd), or {@code null} if the value is empty. */
-        LocalDate optionalDate(String column) {
             String value = record.get(column).strip();
             if (value.isEmpty()) {
-                return null;
+                throw error(column + " is empty");
             }
             try {
                 return LocalDate.parse(value);
@@ -129,15 +113,18 @@ final class CsvRows {
             }
         }
 
-        /** An enum constant, matched case-insensitively by name. */
-        <E extends Enum<E>> E enumValue(String column, Class<E> type) {
+        /** A number of votes: a non-negative integer. */
+        int count(String column) {
             String value = record.get(column).strip();
             try {
-                return Enum.valueOf(type, value.toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException e) {
-                List<String> allowed = Arrays.stream(type.getEnumConstants()).map(Enum::name).toList();
-                throw error(column + " must be one of " + allowed + " but was '" + value + "'");
+                int count = Integer.parseInt(value);
+                if (count >= 0) {
+                    return count;
+                }
+            } catch (NumberFormatException e) {
+                // reported below
             }
+            throw error(column + " must be a non-negative integer but was '" + value + "'");
         }
 
         /** Fails if {@code key} was already seen in this file. */

@@ -45,9 +45,8 @@ class VotingQueryServiceTests {
     }
 
     /*
-     * Resolution 1 (2026-01-15), members on that date and their votes:
-     * party 1: rep 2 YES | party 2: rep 1 YES (joined 2025-06-30), rep 5 ABSTAIN | party 3: rep 3 NO
-     * (rep 7 left 2025-12-31) | party 4: nobody (rep 4 left 2024-03-15) | party 5: rep 4 YES | party 6: rep 6 NO
+     * party_votes.csv, resolution 1 (yes/no/abstain/absent):
+     * party 1: 1/0/0/0 | party 2: 1/0/1/0 | party 3: 0/1/0/0 | party 4: 0/0/0/0 | party 5: 1/0/0/0 | party 6: 0/1/0/0
      */
     @Test
     void scoresPartiesForOneResolution() {
@@ -61,7 +60,7 @@ class VotingQueryServiceTests {
         assertThat(greenHorizon.resolutions().get(0).abstain()).isEqualTo(1);
     }
 
-    /** Party 4 has no members on resolution 1's date: score 0, ordered among the other zero scores by id. */
+    /** Party 4 gave no votes on resolution 1 (all counts 0): score 0, ordered among the other zero scores by id. */
     @Test
     void partyWithoutMembersScoresZero() {
         PartyScore party4 = queries.scoreParties(preference(1, VoteValue.YES)).get(4);
@@ -74,8 +73,8 @@ class VotingQueryServiceTests {
     }
 
     /*
-     * Adds resolution 2 (2026-02-03) with preference NO. Rep 6 (party 6) has no vote on it: ABSENT.
-     * Party 1: rep 2 voted YES on resolution 2, so 1 match of 2.
+     * Adds resolution 2 with preference NO. party_votes.csv, resolution 2: party 1: 1/0/0/0 (1 match of 2
+     * overall), party 6: 0/0/0/1 (ABSENT, never a match).
      */
     @Test
     void scoresPartiesOverSeveralResolutionsCountingAbsentVotes() {

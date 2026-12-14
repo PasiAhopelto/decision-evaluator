@@ -1,6 +1,5 @@
 package com.example.decisionevaluator.query;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -17,9 +16,7 @@ import com.example.decisionevaluator.query.QueryResults.PartyScore;
 import com.example.decisionevaluator.query.QueryResults.ResolutionScore;
 import com.example.decisionevaluator.query.QueryResults.ResolutionSummary;
 import com.example.decisionevaluator.domain.Party;
-import com.example.decisionevaluator.domain.PartyMembership;
 import com.example.decisionevaluator.domain.PartyRepository;
-import com.example.decisionevaluator.domain.Representative;
 import com.example.decisionevaluator.domain.Resolution;
 import com.example.decisionevaluator.domain.ResolutionRepository;
 import com.example.decisionevaluator.domain.VoteValue;
@@ -68,12 +65,9 @@ public class VotingQueryService {
             VoteTally overall = new VoteTally();
             List<ResolutionScore> perResolution = new ArrayList<>();
             for (Resolution resolution : inDateOrder) {
-                VoteValue wanted = preference.get(resolution.getId());
                 VoteTally tally = new VoteTally();
-                for (Representative member : membersOn(party, resolution.getDate())) {
-                    MemberVote vote = MemberVote.of(resolution.voteOf(member));
-                    tally.add(vote, vote.name().equals(wanted.name()));
-                }
+                // No recorded counts: the party gave no votes on this resolution (all counts 0).
+                resolution.partyVoteOf(party).ifPresent(votes -> tally.add(votes, preference.get(resolution.getId())));
                 overall.addAll(tally);
                 perResolution.add(new ResolutionScore(resolution.getId(), resolution.getTitle(), party.getId(),
                         tally.score(), tally.yes, tally.no, tally.abstain, tally.absent));
@@ -82,16 +76,6 @@ public class VotingQueryService {
         }
         scores.sort(BY_SCORE_DESCENDING);
         return scores;
-    }
-
-    /** Representatives whose membership in {@code party} was in effect on {@code date}, by id. */
-    private static List<Representative> membersOn(Party party, LocalDate date) {
-        return party.getMemberships().stream()
-                .filter(m -> m.isActiveOn(date))
-                .map(PartyMembership::getRepresentative)
-                .distinct()
-                .sorted(Comparator.comparing(Representative::getId))
-                .toList();
     }
 
     private static ResolutionSummary summary(Resolution resolution) {

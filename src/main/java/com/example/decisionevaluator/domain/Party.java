@@ -1,12 +1,7 @@
 package com.example.decisionevaluator.domain;
 
-import java.util.Collections;
-import java.util.List;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.Immutable;
@@ -22,11 +17,6 @@ public class Party {
 
     private String name;
 
-    /** All memberships, past and current, oldest first. */
-    @OneToMany(mappedBy = "party")
-    @OrderBy("startDate")
-    private List<PartyMembership> memberships;
-
     protected Party() {
     }
 
@@ -36,10 +26,6 @@ public class Party {
 
     public String getName() {
         return name;
-    }
-
-    public List<PartyMembership> getMemberships() {
-        return Collections.unmodifiableList(memberships);
     }
 
     @Override

@@ -24,7 +24,7 @@ The UI is in Finnish by default; switch to English or Swedish from the header (o
 
 The home page lists the resolutions. Choose Yes or No on the ones you have an opinion on
 (the rest stay on Ignore); after every change the parties are ranked by how closely their
-members' votes match your choices. Scoring is defined in `doc/data-queries.txt`.
+votes match your choices. Scoring is defined in `doc/data-queries.txt`.
 
 ## Test
 
