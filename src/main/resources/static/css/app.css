@@ -199,7 +199,7 @@ caption {
     min-width: 0;
 }
 
-/* The description is the card's heading (the fieldset's legend); its keywords stand out in bold. */
+/* The description is the card's heading (the fieldset's legend); its keywords are in bold. */
 .resolution-description {
     float: left; /* lets the legend sit inside the card like a normal paragraph */
     width: 100%;
@@ -215,11 +215,7 @@ caption {
 }
 
 .resolution-keywords {
-    font-family: var(--font-display);
     font-weight: 700;
-    /* Highlighter stroke, like the site title. */
-    background: linear-gradient(transparent 55%, var(--sun) 55%, var(--sun) 92%, transparent 92%);
-    padding: 0 0.1em;
 }
 
 /* ---------- Yes / No / Ignore pills ---------- */
