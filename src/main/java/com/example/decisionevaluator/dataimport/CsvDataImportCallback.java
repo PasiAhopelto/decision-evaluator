@@ -65,11 +65,11 @@ public class CsvDataImportCallback implements Callback {
                 });
 
         importTable(jdbc, "resolution", RESOLUTIONS_CSV, ResolutionCsvReader::read,
-                "INSERT INTO resolution (id, title, description, resolution_date) VALUES (?, ?, ?, ?)",
+                "INSERT INTO resolution (id, description, keywords, resolution_date) VALUES (?, ?, ?, ?)",
                 (ps, row) -> {
                     ps.setLong(1, row.id());
-                    ps.setString(2, row.title());
-                    ps.setString(3, row.description());
+                    ps.setString(2, row.description());
+                    ps.setString(3, row.keywords());
                     ps.setDate(4, Date.valueOf(row.date()));
                 });
 

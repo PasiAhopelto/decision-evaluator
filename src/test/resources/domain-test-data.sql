@@ -2,8 +2,8 @@
 -- from data/*.csv at startup.
 INSERT INTO party (id, name) VALUES (101, 'First Party'), (102, 'Second Party'), (103, 'Third Party');
 
-INSERT INTO resolution (id, title, description, resolution_date) VALUES
-    (101, 'Budget 2026', 'Approve the budget', DATE '2026-01-15');
+INSERT INTO resolution (id, description, keywords, resolution_date) VALUES
+    (101, 'Approve the budget for 2026', 'budget for 2026', DATE '2026-01-15');
 
 -- Third Party has no recorded counts on the resolution.
 INSERT INTO party_vote (id, resolution_id, party_id, yes_votes, no_votes, abstain_votes, absent_votes) VALUES

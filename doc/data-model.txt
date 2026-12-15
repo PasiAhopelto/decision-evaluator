@@ -19,8 +19,9 @@ Attributes
 - party
 	- name
 - resolution
-	- title
-	- description
+	- description (the only text; there is no separate title)
+	- keywords: a continuous phrase in the description that stands in for a
+	  title
 	- date
 - party_vote
 	- number of YES votes

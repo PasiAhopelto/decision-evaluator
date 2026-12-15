@@ -28,9 +28,13 @@ Files
 	- name: required, unique, at most 255 characters
 	- party list is unlikely to change
 - resolutions.csv
-	- columns: id, title, description, date
-	- title: required, at most 255 characters
-	- description: optional (may be empty), at most 4000 characters
+	- columns: id, description, keywords, date
+	- description: required, at most 4000 characters; the only text of the
+	  resolution (there is no separate title)
+	- keywords: required, at most 255 characters; a phrase that appears word
+	  for word (case-sensitive) in the description and stands in for a title.
+	  The UI shows it in bold within the description, and as the resolution's
+	  short name in the party scores
 	- date: yyyy-MM-dd
 - party_votes.csv
 	- columns: id, resolution_id, party_id, yes, no, abstain, absent

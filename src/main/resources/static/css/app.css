@@ -199,22 +199,27 @@ caption {
     min-width: 0;
 }
 
-.resolution-title {
-    float: left; /* lets the legend sit inside the card like a normal heading */
+/* The description is the card's heading (the fieldset's legend); its keywords stand out in bold. */
+.resolution-description {
+    float: left; /* lets the legend sit inside the card like a normal paragraph */
     width: 100%;
+    margin-bottom: 0.9rem; /* space above the vote buttons; a float's margin is kept */
     padding: 0;
-    font-size: 1.35rem;
-    font-weight: 600;
-    line-height: 1.25;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    line-height: 1.45;
 }
 
-.resolution-title + * {
+.resolution-description + * {
     clear: both;
 }
 
-.resolution-description {
-    margin: 0.4rem 0 0;
-    color: var(--muted);
+.resolution-keywords {
+    font-family: var(--font-display);
+    font-weight: 700;
+    /* Highlighter stroke, like the site title. */
+    background: linear-gradient(transparent 55%, var(--sun) 55%, var(--sun) 92%, transparent 92%);
+    padding: 0 0.1em;
 }
 
 /* ---------- Yes / No / Ignore pills ---------- */
@@ -459,6 +464,11 @@ caption {
 
 .party td.resolution-name {
     font-weight: 500;
+}
+
+/* The keywords are a phrase from the description; capitalise them when used as a short name. */
+.party td.resolution-name::first-letter {
+    text-transform: uppercase;
 }
 
 .party td.vote-count {

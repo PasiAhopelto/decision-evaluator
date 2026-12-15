@@ -15,9 +15,10 @@
                 <li th:each="resolution : ${resolutions}" class="resolution"
                     th:id="|resolution-${resolution.id}|" th:attr="data-resolution-id=${resolution.id}">
                     <fieldset class="resolution-choice">
-                        <legend class="resolution-title" th:text="${resolution.name}">Resolution title</legend>
-                        <p class="resolution-description" th:if="${resolution.description}"
-                           th:text="${resolution.description}">Resolution description</p>
+                        <!-- The description is the card's heading; its keywords stand in for a title. -->
+                        <legend class="resolution-description"><th:block th:text="${resolution.beforeKeywords()}">Approve the </th:block><strong
+                                class="resolution-keywords" th:text="${resolution.keywords}">municipal budget</strong><th:block
+                                th:text="${resolution.afterKeywords()}">, including the school fund.</th:block></legend>
                         <div class="vote-options">
                             <label class="vote-option vote-option-yes">
                                 <input type="radio" th:name="${resolution.id}" value="YES">

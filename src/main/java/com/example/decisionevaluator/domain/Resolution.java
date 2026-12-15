@@ -22,9 +22,10 @@ public class Resolution {
     @Id
     private Long id;
 
-    private String title;
-
     private String description;
+
+    /** A phrase in the description that stands in for a title; shown in bold. */
+    private String keywords;
 
     @Column(name = "resolution_date")
     private LocalDate date;
@@ -45,12 +46,12 @@ public class Resolution {
         return id;
     }
 
-    public String getTitle() {
-        return title;
-    }
-
     public String getDescription() {
         return description;
+    }
+
+    public String getKeywords() {
+        return keywords;
     }
 
     public LocalDate getDate() {
@@ -73,6 +74,6 @@ public class Resolution {
 
     @Override
     public String toString() {
-        return "Resolution[id=" + id + ", title=" + title + ", date=" + date + "]";
+        return "Resolution[id=" + id + ", keywords=" + keywords + ", date=" + date + "]";
     }
 }

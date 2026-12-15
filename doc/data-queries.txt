@@ -26,7 +26,8 @@ QUERY: RESOLUTIONS
 
 No parameters.
 
-User can ask for a list of resolutions. List's elements contain resolution's name, description, date and id.
+User can ask for a list of resolutions. List's elements contain resolution's id, description, keywords and date. The keywords are a phrase in the
+description that stands in for a title.
 
 
 QUERY: SCORE PARTIES
