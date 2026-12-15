@@ -27,7 +27,8 @@ class DomainMappingTests {
     void partyVoteCountsAreReadFromDatabase() {
         Resolution budget = em.find(Resolution.class, 101L);
 
-        assertThat(budget.getTitle()).isEqualTo("Budget 2026");
+        assertThat(budget.getDescription()).isEqualTo("Approve the budget for 2026");
+        assertThat(budget.getKeywords()).isEqualTo("budget for 2026");
         assertThat(budget.getDate()).isEqualTo(LocalDate.of(2026, 1, 15));
         assertThat(budget.getPartyVotes()).hasSize(2);
 

@@ -69,7 +69,7 @@ public class VotingQueryService {
                 // No recorded counts: the party gave no votes on this resolution (all counts 0).
                 resolution.partyVoteOf(party).ifPresent(votes -> tally.add(votes, preference.get(resolution.getId())));
                 overall.addAll(tally);
-                perResolution.add(new ResolutionScore(resolution.getId(), resolution.getTitle(), party.getId(),
+                perResolution.add(new ResolutionScore(resolution.getId(), resolution.getKeywords(), party.getId(),
                         tally.score(), tally.yes, tally.no, tally.abstain, tally.absent));
             }
             scores.add(new PartyScore(party.getId(), party.getName(), overall.score(), perResolution));
@@ -79,7 +79,7 @@ public class VotingQueryService {
     }
 
     private static ResolutionSummary summary(Resolution resolution) {
-        return new ResolutionSummary(resolution.getId(), resolution.getTitle(), resolution.getDescription(),
+        return new ResolutionSummary(resolution.getId(), resolution.getDescription(), resolution.getKeywords(),
                 resolution.getDate());
     }
 }

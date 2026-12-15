@@ -31,8 +31,8 @@ class DataModelSchemaTests {
         partyId = 1001;
         resolutionId = 1001;
         jdbc.update("INSERT INTO party (id, name) VALUES (?, 'Test Party')", partyId);
-        jdbc.update("INSERT INTO resolution (id, title, description, resolution_date) "
-                + "VALUES (?, 'Test Resolution', 'Description', DATE '2026-01-15')", resolutionId);
+        jdbc.update("INSERT INTO resolution (id, description, keywords, resolution_date) "
+                + "VALUES (?, 'Test resolution description', 'Test resolution', DATE '2026-01-15')", resolutionId);
     }
 
     @Test
@@ -69,6 +69,18 @@ class DataModelSchemaTests {
     void representativesMembershipsAndIndividualVotesAreGone() {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE UPPER(TABLE_NAME) "
                 + "IN ('REPRESENTATIVE', 'PARTY_MEMBERSHIP', 'VOTE')", Integer.class)).isZero();
+    }
+
+    @Test
+    void resolutionNeedsDescriptionAndKeywordsButNoTitle() {
+        assertThatThrownBy(() -> jdbc.update("INSERT INTO resolution (id, description, keywords, resolution_date) "
+                + "VALUES (1002, NULL, 'x', DATE '2026-01-15')"))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> jdbc.update("INSERT INTO resolution (id, description, keywords, resolution_date) "
+                + "VALUES (1003, 'x', NULL, DATE '2026-01-15')"))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS "
+                + "WHERE UPPER(TABLE_NAME) = 'RESOLUTION' AND UPPER(COLUMN_NAME) = 'TITLE'", Integer.class)).isZero();
     }
 
     @Test

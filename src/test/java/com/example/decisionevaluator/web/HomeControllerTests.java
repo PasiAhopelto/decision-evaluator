@@ -43,12 +43,15 @@ class HomeControllerTests {
         List<Element> resolutions = page.select("li.resolution");
         assertThat(resolutions).hasSize(3);
         Element first = resolutions.get(0);
-        assertThat(first.select(".resolution-title").text()).isEqualTo("Municipal budget 2026");
-        assertThat(first.select(".resolution-description").text()).contains("school renovation");
+        // The description is the card's heading, with its keywords in bold in place of a title.
+        Element description = first.selectFirst("legend.resolution-description");
+        assertThat(description.text())
+                .isEqualTo("Approve the municipal budget for 2026, including the new school renovation fund.");
+        assertThat(description.select("strong.resolution-keywords").text()).isEqualTo("municipal budget for 2026");
+        assertThat(first.select(".resolution-title")).isEmpty();
         assertThat(first.select("input[type=radio][name=1]").eachAttr("value")).containsExactly("YES", "NO", "IGNORE");
         assertThat(first.select("input[name=1][checked]").attr("value")).isEqualTo("IGNORE");
-        // Resolution 3 has no description.
-        assertThat(resolutions.get(2).select(".resolution-description")).isEmpty();
+        assertThat(resolutions.get(2).select("strong.resolution-keywords").text()).isEqualTo("main library opening hours");
     }
 
     @Test
@@ -125,7 +128,7 @@ class HomeControllerTests {
         assertThat(greenHorizon.selectFirst(".party-name").attr("rowspan")).isEqualTo("2");
         assertThat(greenHorizon.select(".score")).hasSize(1);
         assertThat(votes).extracting(r -> r.select(".resolution-name").text())
-                .containsExactly("Municipal budget 2026", "Extend tram line 4");
+                .containsExactly("municipal budget for 2026", "extending tram line 4");
         assertThat(votes).extracting(r -> r.select(".vote-count").eachText())
                 .containsExactly(List.of("1", "0", "1", "0"), List.of("1", "1", "0", "0"));
         // Ignored resolution 3 is not shown; every party has one row per chosen resolution.

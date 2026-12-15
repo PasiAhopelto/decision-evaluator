@@ -38,10 +38,13 @@ class VotingQueryServiceTests {
         List<ResolutionSummary> resolutions = queries.listResolutions();
 
         assertThat(resolutions).extracting(ResolutionSummary::id).containsExactly(1L, 2L, 3L);
-        assertThat(resolutions.get(0).name()).isEqualTo("Municipal budget 2026");
-        assertThat(resolutions.get(0).description()).contains("school renovation");
+        ResolutionSummary budget = resolutions.get(0);
+        assertThat(budget.keywords()).isEqualTo("municipal budget for 2026");
+        assertThat(budget.beforeKeywords()).isEqualTo("Approve the ");
+        assertThat(budget.afterKeywords()).isEqualTo(", including the new school renovation fund.");
+        assertThat(budget.beforeKeywords() + budget.keywords() + budget.afterKeywords()).isEqualTo(budget.description());
         assertThat(resolutions.get(0).date()).isEqualTo(LocalDate.of(2026, 1, 15));
-        assertThat(resolutions.get(2).description()).isNull();
+        assertThat(resolutions.get(2).keywords()).isEqualTo("main library opening hours");
     }
 
     /*
@@ -84,8 +87,8 @@ class VotingQueryServiceTests {
         PartyScore party1 = scores.get(1);
         assertThat(party1.score()).isEqualTo(0.5);
         assertThat(party1.resolutions()).extracting(r -> r.resolutionId()).containsExactly(1L, 2L);
-        assertThat(party1.resolutions()).extracting(r -> r.resolutionName())
-                .containsExactly("Municipal budget 2026", "Extend tram line 4");
+        assertThat(party1.resolutions()).extracting(r -> r.resolutionKeywords())
+                .containsExactly("municipal budget for 2026", "extending tram line 4");
         assertThat(party1.resolutions()).extracting(r -> r.score()).containsExactly(1.0, 0.0);
         PartyScore party6 = scores.get(5);
         assertThat(party6.partyId()).isEqualTo(6);

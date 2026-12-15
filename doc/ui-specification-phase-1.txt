@@ -2,7 +2,9 @@ PHASE 1
 
 Htmx ui that gets its data from the backend as server-rendered HTML fragments.
 
-List all resolutions' titles and descriptions and show them to user. Each should be
+List all resolutions' descriptions and show them to user. Resolutions have no separate
+title: the description's keywords, a continuous phrase in it, are shown in bold and act
+as the title. In the party results, the keywords name each resolution. Each should be
 accompanied by option to vote yes, no or ignore. Whenever user clicks a votes,
 parties with scores are fetched from backend. The results are shown to user in
 descending order by score. The selection query contains all resolutions for which

@@ -55,11 +55,11 @@ class CsvDataImportTests {
     @Test
     void resolutionsAreImported() throws Exception {
         List<ResolutionRow> expected = readFile(CsvDataImportCallback.RESOLUTIONS_CSV, ResolutionCsvReader::read);
-        assertThat(jdbc.query("SELECT id, title, description, resolution_date FROM resolution" + IMPORTED,
-                (rs, i) -> new ResolutionRow(rs.getLong("id"), rs.getString("title"), rs.getString("description"),
+        assertThat(jdbc.query("SELECT id, description, keywords, resolution_date FROM resolution" + IMPORTED,
+                (rs, i) -> new ResolutionRow(rs.getLong("id"), rs.getString("description"), rs.getString("keywords"),
                         rs.getObject("resolution_date", LocalDate.class))))
                 .containsExactlyElementsOf(expected);
-        assertThat(expected).anyMatch(r -> r.description() == null);
+        assertThat(expected).allMatch(r -> r.description().contains(r.keywords()));
     }
 
     @Test

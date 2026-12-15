@@ -9,8 +9,26 @@ public final class QueryResults {
     private QueryResults() {
     }
 
-    /** A resolution as listed to the user. {@code name} is the resolution's title. */
-    public record ResolutionSummary(long id, String name, String description, LocalDate date) {
+    /**
+     * A resolution as listed to the user: its description, with {@code keywords} (a phrase in the
+     * description that stands in for a title) shown in bold.
+     */
+    public record ResolutionSummary(long id, String description, String keywords, LocalDate date) {
+
+        /** The description before the first occurrence of the keywords. */
+        public String beforeKeywords() {
+            return description.substring(0, keywordsStart());
+        }
+
+        /** The description after the first occurrence of the keywords. */
+        public String afterKeywords() {
+            return description.substring(keywordsStart() + keywords.length());
+        }
+
+        private int keywordsStart() {
+            // The import guarantees the keywords appear in the description.
+            return description.indexOf(keywords);
+        }
     }
 
     /**
@@ -21,8 +39,8 @@ public final class QueryResults {
     public record PartyScore(long partyId, String partyName, double score, List<ResolutionScore> resolutions) {
     }
 
-    /** How a party's members voted on one resolution. {@code resolutionName} is the resolution's title. */
-    public record ResolutionScore(long resolutionId, String resolutionName, long partyId, double score, int yes,
+    /** How a party voted on one resolution. {@code resolutionKeywords} name the resolution in short. */
+    public record ResolutionScore(long resolutionId, String resolutionKeywords, long partyId, double score, int yes,
             int no, int abstain, int absent) {
     }
 }
