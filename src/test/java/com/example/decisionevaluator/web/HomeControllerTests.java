@@ -86,6 +86,9 @@ class HomeControllerTests {
         assertThat(scores.select("tbody.party")).extracting(p -> p.attr("data-party-id"))
                 .containsExactly("5", "1", "2", "3", "4", "6");
         assertThat(scores.select("table").attr("data-preference-count")).isEqualTo("2");
+        // No caption: the table is named by the "Parties" heading.
+        assertThat(scores.select("caption")).isEmpty();
+        assertThat(scores.select("table").attr("aria-labelledby")).isEqualTo("parties-heading");
     }
 
     @Test
