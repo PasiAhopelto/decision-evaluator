@@ -63,7 +63,6 @@ class LocalizationTests {
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "NO").cookie(english));
         assertThat(scores.select("thead th").eachText())
                 .containsExactly("Party", "Score", "Resolution", "Yes", "No", "Abstain", "Absent");
-        assertThat(scores.select(".preference-summary").text()).isEqualTo("2 resolutions compared");
         assertThat(scores.select("tbody.party[data-party-id=2] .score-value").text()).isEqualTo("50%");
     }
 
@@ -73,7 +72,6 @@ class LocalizationTests {
 
         assertThat(scores.select("thead th").eachText())
                 .containsExactly("Puolue", "Vastaavuus", "Päätös", "Kyllä", "Ei", "Tyhjä", "Poissa");
-        assertThat(scores.select(".preference-summary").text()).isEqualTo("1 päätös verrattu");
         // Finnish percent format has a (non-breaking) space before %.
         assertThat(scores.select("tbody.party[data-party-id=2] .score-value").text()).matches("50\\s%");
     }
@@ -82,7 +80,6 @@ class LocalizationTests {
     void swedishScoreFragmentAndErrors() throws Exception {
         Cookie swedish = new Cookie("lang", "sv");
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "NO").cookie(swedish));
-        assertThat(scores.select(".preference-summary").text()).isEqualTo("2 beslut jämförda");
         // Contains a soft hyphen so the word can break in the narrow column.
         assertThat(scores.select("thead th.vote-count-absent").text().replace("\u00AD", "")).isEqualTo("Frånvarande");
 

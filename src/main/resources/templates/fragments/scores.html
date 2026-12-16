@@ -9,11 +9,9 @@
 -->
 <th:block th:fragment="scores">
     <p th:if="${parties == null}" class="scores-hint" th:text="#{scores.hint}">Valitse Kyllä tai Ei.</p>
-    <table th:if="${parties != null}" class="party-scores" th:attr="data-preference-count=${preferenceCount}">
-        <caption class="party-scores-caption">
-            <span th:text="#{scores.caption}">Puolueet</span>
-            (<span class="preference-summary" th:text="#{scores.compared(${preferenceCount})}">2 päätöstä verrattu</span>)
-        </caption>
+    <!-- Named by the "Parties" heading above it (index.html); no caption, so its top lines up with the cards. -->
+    <table th:if="${parties != null}" class="party-scores" aria-labelledby="parties-heading"
+           th:attr="data-preference-count=${preferenceCount}">
         <thead>
         <tr>
             <th scope="col" class="party-name" th:text="#{scores.party}">Puolue</th>
