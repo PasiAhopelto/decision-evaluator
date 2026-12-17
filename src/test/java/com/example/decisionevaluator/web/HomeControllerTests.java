@@ -114,29 +114,20 @@ class HomeControllerTests {
                 .containsPattern("ERROR .*RequestErrors\\s*: 400 Bad Request: Unknown resolution id\\(s\\): \\[99\\]");
     }
 
-    /*
-     * Green Horizon (party 2) on resolutions 1 and 2; there is no representative data.
-     */
+    /** One row per party with only its name and score; per-resolution results and vote counts are not shown. */
     @Test
-    void eachPartyListsEveryChosenResolution() throws Exception {
+    void eachPartyIsOneRowWithNameAndScore() throws Exception {
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "NO").param("3", "IGNORE"), 200);
 
+        assertThat(scores.select("thead th").eachText()).hasSize(2);
+        assertThat(scores.select("tbody.party")).hasSize(6).allSatisfy(party -> {
+            assertThat(party.select("tr")).hasSize(1);
+            assertThat(party.select("th, td")).extracting(Element::className).containsExactly("party-name", "score");
+        });
         Element greenHorizon = scores.selectFirst("tbody.party[data-party-id=2]");
-        List<Element> votes = greenHorizon.select("tr.party-resolution-votes");
-        // Name and score appear once, spanning the party's resolution rows; no separate summary row.
-        assertThat(greenHorizon.select("tr")).hasSize(2);
-        assertThat(greenHorizon.select(".party-name").eachText()).containsExactly("Green Horizon");
-        assertThat(greenHorizon.selectFirst(".party-name").attr("rowspan")).isEqualTo("2");
-        assertThat(greenHorizon.select(".score")).hasSize(1);
-        assertThat(votes).extracting(r -> r.select(".resolution-name").text())
-                .containsExactly("municipal budget for 2026", "extending tram line 4");
-        // Vote counts stay in the data but are not shown for now: only party, score and resolution columns.
-        assertThat(scores.select("thead th")).hasSize(3);
-        assertThat(votes).allSatisfy(r -> assertThat(r.select("td, th")).extracting(Element::className)
-                .doesNotContain("vote-count"));
-        // Ignored resolution 3 is not shown; every party has one row per chosen resolution.
-        assertThat(scores.select("tr.party-resolution-votes[data-resolution-id=3]")).isEmpty();
-        assertThat(scores.select("tr.party-resolution-votes")).hasSize(6 * 2);
+        assertThat(greenHorizon.select(".party-name").text()).isEqualTo("Green Horizon");
+        assertThat(greenHorizon.select(".score-value")).hasSize(1);
+        assertThat(scores.select("[data-resolution-id], .resolution-name, .vote-count")).isEmpty();
         assertThat(scores.select(".representative, [data-representative-id]")).isEmpty();
     }
 }

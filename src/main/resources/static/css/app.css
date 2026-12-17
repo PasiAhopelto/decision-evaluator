@@ -380,7 +380,7 @@ caption {
     border-top-right-radius: calc(var(--radius) - 3px);
 }
 
-/* Each party is one <tbody>: a thick line above it, dashed lines between its resolution rows. */
+/* One row per party, with a thick line above each. */
 .party > tr > * {
     padding: 0.6rem 0.75rem;
     vertical-align: middle;
@@ -390,13 +390,9 @@ caption {
     border-top: var(--border);
 }
 
-.party > tr + tr > * {
-    border-top: 2px dashed var(--fog);
-}
-
 /*
- * Font sizes match the selection side: party and resolution names use the description text size
- * (1.1rem), and the score uses the size of the Yes / No / Ignore pills (1rem).
+ * Font sizes match the selection side: the party name uses the description text size (1.1rem), and
+ * the score uses the size of the Yes / No / Ignore pills (1rem).
  */
 .party th.party-name {
     border-right: 2px dashed var(--fog);
@@ -450,14 +446,6 @@ caption {
         linear-gradient(90deg, var(--mint) calc(var(--score, 0) * 100%), var(--paper) calc(var(--score, 0) * 100%));
 }
 
-.party td.resolution-name {
-    font-size: 1.1rem;
-}
-
-/* The keywords are a phrase from the description; capitalise them when used as a short name. */
-.party td.resolution-name::first-letter {
-    text-transform: uppercase;
-}
 
 
 /* ---------- Wide screens (laptops and up): choices left, ranking pinned right ---------- */
@@ -516,11 +504,7 @@ caption {
         table-layout: fixed; /* the header widths below are binding */
     }
 
-    /* Fixed widths for name and score so resolution names get the rest of the row. */
-    .party-scores th.party-name {
-        width: 10rem;
-    }
-
+    /* The score column has a fixed width; the party name gets the rest of the row. */
     .party-scores thead th {
         padding: 0.45rem 0.5rem;
         font-size: 0.72rem;
