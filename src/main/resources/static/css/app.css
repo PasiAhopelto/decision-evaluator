@@ -484,7 +484,7 @@ caption {
 
     /* The ranking only needs room for a party name and a score; the resolutions get the rest. */
     .main {
-        grid-template-columns: minmax(0, 1fr) min(28rem, 32vw);
+        grid-template-columns: minmax(0, 1fr) min(32rem, 36vw);
         gap: 2.5rem;
         align-items: start;
     }
