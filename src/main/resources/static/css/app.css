@@ -351,7 +351,6 @@ caption {
 
 .party-scores {
     width: 100%;
-    min-width: 600px;
     border-collapse: separate;
     border-spacing: 0;
     background: var(--card);
@@ -381,10 +380,6 @@ caption {
     border-top-right-radius: calc(var(--radius) - 3px);
 }
 
-.party-scores thead .vote-count {
-    text-align: center;
-}
-
 /* Each party is one <tbody>: a thick line above it, dashed lines between its resolution rows. */
 .party > tr > * {
     padding: 0.6rem 0.75rem;
@@ -399,10 +394,14 @@ caption {
     border-top: 2px dashed var(--fog);
 }
 
+/*
+ * Font sizes match the selection side: party and resolution names use the description text size
+ * (1.1rem), and the score uses the size of the Yes / No / Ignore pills (1rem).
+ */
 .party th.party-name {
     border-right: 2px dashed var(--fog);
     font-family: var(--font-display);
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 700;
     text-align: left;
 }
@@ -434,7 +433,7 @@ caption {
 
 /* Score as a big number on a fill bar; --score (0..1) is set by the template. */
 .party td.score {
-    width: 8.5rem;
+    width: 6rem;
     border-right: 2px dashed var(--fog);
 }
 
@@ -442,7 +441,7 @@ caption {
     display: block;
     padding: 0.2rem 0.6rem;
     font-family: var(--font-display);
-    font-size: 1.35rem;
+    font-size: 1rem;
     font-weight: 700;
     text-align: center;
     border: 2px solid var(--ink);
@@ -452,7 +451,7 @@ caption {
 }
 
 .party td.resolution-name {
-    font-weight: 500;
+    font-size: 1.1rem;
 }
 
 /* The keywords are a phrase from the description; capitalise them when used as a short name. */
@@ -460,28 +459,6 @@ caption {
     text-transform: uppercase;
 }
 
-.party td.vote-count {
-    width: 4.5rem;
-    text-align: center;
-    font-family: var(--font-display);
-    font-weight: 600;
-}
-
-.party td.vote-count-yes {
-    color: #11865a;
-}
-
-.party td.vote-count-no {
-    color: #d8431f;
-}
-
-.party td.vote-count-abstain {
-    color: #a07800;
-}
-
-.party td.vote-count-absent {
-    color: var(--muted);
-}
 
 /* ---------- Wide screens (laptops and up): choices left, ranking pinned right ---------- */
 
@@ -536,12 +513,10 @@ caption {
     }
 
     .party-scores {
-        min-width: 0;
-        font-size: 0.95rem;
         table-layout: fixed; /* the header widths below are binding */
     }
 
-    /* Fixed widths for name, score and counts so resolution titles get the rest of the row. */
+    /* Fixed widths for name and score so resolution names get the rest of the row. */
     .party-scores th.party-name {
         width: 10rem;
     }
@@ -557,7 +532,6 @@ caption {
     }
 
     .party th.party-name {
-        font-size: 1rem;
         line-height: 1.2;
     }
 
@@ -567,16 +541,6 @@ caption {
 
     .score-value {
         padding: 0.1rem 0.4rem;
-        font-size: 1.05rem;
-    }
-
-    .party-scores .vote-count {
-        width: 3.6rem;
-    }
-
-    /* Room for the longest translation (sv "Från-/varande", which breaks at its soft hyphen). */
-    .party-scores .vote-count-absent {
-        width: 4.6rem;
     }
 
     .scores {

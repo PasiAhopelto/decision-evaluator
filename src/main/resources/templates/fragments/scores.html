@@ -4,8 +4,8 @@
 
 <!--
     Party ranking, swapped into #scores on index.html. Without parties, a hint is shown instead.
-    Each party is one <tbody> with one row per chosen resolution showing how the party's members voted
-    on it. The party's name and score are in the first row and span all of its rows.
+    Each party is one <tbody> with one row per chosen resolution. The party's name and score are in the
+    first row and span all of its rows. (The vote counts per resolution are in the model but not shown.)
 -->
 <th:block th:fragment="scores">
     <p th:if="${parties == null}" class="scores-hint" th:text="#{scores.hint}">Valitse Kyllä tai Ei.</p>
@@ -17,10 +17,6 @@
             <th scope="col" class="party-name" th:text="#{scores.party}">Puolue</th>
             <th scope="col" class="score" th:text="#{scores.score}">Vastaavuus</th>
             <th scope="col" class="resolution-name" th:text="#{scores.resolution}">Päätös</th>
-            <th scope="col" class="vote-count vote-count-yes" th:text="#{scores.yes}">Kyllä</th>
-            <th scope="col" class="vote-count vote-count-no" th:text="#{scores.no}">Ei</th>
-            <th scope="col" class="vote-count vote-count-abstain" th:text="#{scores.abstain}">Tyhjä</th>
-            <th scope="col" class="vote-count vote-count-absent" th:text="#{scores.absent}">Poissa</th>
         </tr>
         </thead>
         <tbody th:each="party : ${parties}" class="party"
@@ -34,10 +30,6 @@
                 th:style="|--score: ${party.score}|"><span class="score-value"
                 th:text="${#numbers.formatPercent(party.score, 1, 0)}">50%</span></td>
             <td class="resolution-name" th:text="${votes.resolutionKeywords}">municipal budget</td>
-            <td class="vote-count vote-count-yes" th:text="${votes.yes}">1</td>
-            <td class="vote-count vote-count-no" th:text="${votes.no}">0</td>
-            <td class="vote-count vote-count-abstain" th:text="${votes.abstain}">0</td>
-            <td class="vote-count vote-count-absent" th:text="${votes.absent}">0</td>
         </tr>
         </tbody>
     </table>

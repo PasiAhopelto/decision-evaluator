@@ -10,10 +10,14 @@ parties with scores are fetched from backend. The results are shown to user in
 descending order by score. The selection query contains all resolutions for which
 user has given yes or no vote. Ignored resolutions aren't included.
 
-For each party the results also show how the party actually voted on each of the
-selected resolutions: the number of its YES, NO, ABSTAIN and ABSENT votes per
-resolution. The party's name and score are shown once for all of its resolutions.
-There is no party-level total of the vote counts.
+For each party the results list the selected resolutions by their keywords. The
+party's name and score are shown once for all of its resolutions. The party's YES, NO,
+ABSTAIN and ABSENT vote counts per resolution are kept in the data and the query
+results but are not shown for now; they will be presented differently later.
+
+Font sizes in the party results match the selection side: party and resolution names
+use the size of the resolution descriptions, and the score uses the size of the vote
+buttons.
 
 In this phase there doesn't need to be any styling. Plain html is fine, but keep
 design as such that is easy to apply styles to it later.
