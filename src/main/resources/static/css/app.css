@@ -482,10 +482,34 @@ caption {
         margin: 0 0 0 auto; /* to the right end of the one-line header */
     }
 
+    /* The ranking only needs room for a party name and a score; the resolutions get the rest. */
     .main {
-        grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+        grid-template-columns: minmax(0, 1fr) min(28rem, 32vw);
         gap: 2.5rem;
         align-items: start;
+    }
+
+    /* Compact resolution cards: the description and the vote buttons side by side. */
+    .resolution-list {
+        gap: 1rem;
+    }
+
+    .resolution-choice {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        padding: 0.85rem 1.2rem;
+    }
+
+    .resolution-description {
+        flex: 1 1 auto; /* as a flex item the legend's float no longer applies */
+        margin-bottom: 0;
+    }
+
+    .vote-options {
+        flex: none;
+        flex-wrap: nowrap;
+        margin-top: 0;
     }
 
     .results {
