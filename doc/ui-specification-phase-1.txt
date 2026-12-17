@@ -4,16 +4,19 @@ Htmx ui that gets its data from the backend as server-rendered HTML fragments.
 
 List all resolutions' descriptions and show them to user. Resolutions have no separate
 title: the description's keywords, a continuous phrase in it, are shown in bold and act
-as the title. In the party results, the keywords name each resolution. Each should be
+as the title. Each should be
 accompanied by option to vote yes, no or ignore. Whenever user clicks a votes,
 parties with scores are fetched from backend. The results are shown to user in
 descending order by score. The selection query contains all resolutions for which
 user has given yes or no vote. Ignored resolutions aren't included.
 
-For each party the results also show how the party actually voted on each of the
-selected resolutions: the number of its YES, NO, ABSTAIN and ABSENT votes per
-resolution. The party's name and score are shown once for all of its resolutions.
-There is no party-level total of the vote counts.
+The party results show one row per party: its name and score. The per-resolution
+results, including the party's YES, NO, ABSTAIN and ABSENT vote counts, are kept in
+the data and the query results but are not shown for now; they will be presented
+differently later.
+
+Font sizes in the party results match the selection side: party names use the size of
+the resolution descriptions, and the score uses the size of the vote buttons.
 
 In this phase there doesn't need to be any styling. Plain html is fine, but keep
 design as such that is easy to apply styles to it later.

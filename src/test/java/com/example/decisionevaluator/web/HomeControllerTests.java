@@ -75,7 +75,6 @@ class HomeControllerTests {
         assertThat(parties).extracting(p -> p.attr("data-party-id")).containsExactly("1", "5", "2", "3", "4", "6");
         assertThat(parties.get(2).select(".party-name").text()).isEqualTo("Green Horizon");
         assertThat(parties.get(2).attr("data-score")).isEqualTo("0.5");
-        assertThat(parties.get(2).select(".vote-count-abstain").text()).isEqualTo("1");
         assertThat(scores.select("table").attr("data-preference-count")).isEqualTo("1");
     }
 
@@ -115,39 +114,20 @@ class HomeControllerTests {
                 .containsPattern("ERROR .*RequestErrors\\s*: 400 Bad Request: Unknown resolution id\\(s\\): \\[99\\]");
     }
 
-    /*
-     * party_votes.csv, Green Horizon (party 2): resolution 1: 1 YES, 1 ABSTAIN; resolution 2: 1 YES, 1 NO.
-     * Only per-party counts exist; there is no representative data.
-     */
+    /** One row per party with only its name and score; per-resolution results and vote counts are not shown. */
     @Test
-    void eachPartyShowsItsVotesOnEveryChosenResolution() throws Exception {
+    void eachPartyIsOneRowWithNameAndScore() throws Exception {
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "NO").param("3", "IGNORE"), 200);
 
+        assertThat(scores.select("thead th").eachText()).hasSize(2);
+        assertThat(scores.select("tbody.party")).hasSize(6).allSatisfy(party -> {
+            assertThat(party.select("tr")).hasSize(1);
+            assertThat(party.select("th, td")).extracting(Element::className).containsExactly("party-name", "score");
+        });
         Element greenHorizon = scores.selectFirst("tbody.party[data-party-id=2]");
-        List<Element> votes = greenHorizon.select("tr.party-resolution-votes");
-        // Name and score appear once, spanning the party's resolution rows; no separate summary row.
-        assertThat(greenHorizon.select("tr")).hasSize(2);
-        assertThat(greenHorizon.select(".party-name").eachText()).containsExactly("Green Horizon");
-        assertThat(greenHorizon.selectFirst(".party-name").attr("rowspan")).isEqualTo("2");
-        assertThat(greenHorizon.select(".score")).hasSize(1);
-        assertThat(votes).extracting(r -> r.select(".resolution-name").text())
-                .containsExactly("municipal budget for 2026", "extending tram line 4");
-        assertThat(votes).extracting(r -> r.select(".vote-count").eachText())
-                .containsExactly(List.of("1", "0", "1", "0"), List.of("1", "1", "0", "0"));
-        // Ignored resolution 3 is not shown; every party has one row per chosen resolution.
-        assertThat(scores.select("tr.party-resolution-votes[data-resolution-id=3]")).isEmpty();
-        assertThat(scores.select("tr.party-resolution-votes")).hasSize(6 * 2);
+        assertThat(greenHorizon.select(".party-name").text()).isEqualTo("Green Horizon");
+        assertThat(greenHorizon.select(".score-value")).hasSize(1);
+        assertThat(scores.select("[data-resolution-id], .resolution-name, .vote-count")).isEmpty();
         assertThat(scores.select(".representative, [data-representative-id]")).isEmpty();
-    }
-
-    /** party_votes.csv: party 6 has 1 ABSENT vote on resolution 2. */
-    @Test
-    void absentVotesAreShownPerResolution() throws Exception {
-        Document scores = html(get("/ui/scores").param("2", "NO"), 200);
-
-        Element row = scores.selectFirst("tr.party-resolution-votes[data-party-id=6][data-resolution-id=2]");
-        assertThat(row.select(".vote-count-absent").text()).isEqualTo("1");
-        assertThat(row.select(".vote-count-yes, .vote-count-no, .vote-count-abstain").eachText())
-                .containsExactly("0", "0", "0");
     }
 }
