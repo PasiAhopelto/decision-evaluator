@@ -70,24 +70,23 @@ class HomeControllerTests {
     void scoresAreShownBestMatchFirstAndIgnoredResolutionsAreLeftOut() throws Exception {
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "IGNORE").param("3", "IGNORE"), 200);
 
-        List<Element> parties = scores.select("tbody.party");
+        List<Element> parties = scores.select("ol.party-scores > li.party");
         // Same ranking as the query for resolution 1 alone (see VotingQueryServiceTests).
         assertThat(parties).extracting(p -> p.attr("data-party-id")).containsExactly("1", "5", "2", "3", "4", "6");
         assertThat(parties.get(2).select(".party-name").text()).isEqualTo("Green Horizon");
         assertThat(parties.get(2).attr("data-score")).isEqualTo("0.5");
-        assertThat(scores.select("table").attr("data-preference-count")).isEqualTo("1");
+        assertThat(scores.select("ol.party-scores").attr("data-preference-count")).isEqualTo("1");
     }
 
     @Test
     void severalChoicesAreAllIncluded() throws Exception {
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "NO").param("3", "IGNORE"), 200);
 
-        assertThat(scores.select("tbody.party")).extracting(p -> p.attr("data-party-id"))
+        assertThat(scores.select("li.party")).extracting(p -> p.attr("data-party-id"))
                 .containsExactly("5", "1", "2", "3", "4", "6");
-        assertThat(scores.select("table").attr("data-preference-count")).isEqualTo("2");
-        // No caption: the table is named by the "Parties" heading.
-        assertThat(scores.select("caption")).isEmpty();
-        assertThat(scores.select("table").attr("aria-labelledby")).isEqualTo("parties-heading");
+        assertThat(scores.select("ol.party-scores").attr("data-preference-count")).isEqualTo("2");
+        // The ranking list is named by the "Parties" heading.
+        assertThat(scores.select("ol.party-scores").attr("aria-labelledby")).isEqualTo("parties-heading");
     }
 
     @Test
@@ -95,7 +94,7 @@ class HomeControllerTests {
         Document scores = html(get("/ui/scores").param("1", "IGNORE").param("2", "IGNORE"), 200);
 
         assertThat(scores.select(".scores-hint")).hasSize(1);
-        assertThat(scores.select("table")).isEmpty();
+        assertThat(scores.select("ol.party-scores")).isEmpty();
         assertThat(html(get("/ui/scores"), 200).select(".scores-hint")).hasSize(1);
     }
 
@@ -114,17 +113,22 @@ class HomeControllerTests {
                 .containsPattern("ERROR .*RequestErrors\\s*: 400 Bad Request: Unknown resolution id\\(s\\): \\[99\\]");
     }
 
-    /** One row per party with only its name and score; per-resolution results and vote counts are not shown. */
+    /**
+     * The ranking is an ordered list with one card per party: rank, name and score. Per-resolution
+     * results and vote counts are not shown.
+     */
     @Test
-    void eachPartyIsOneRowWithNameAndScore() throws Exception {
+    void eachPartyIsOneCardWithRankNameAndScore() throws Exception {
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "NO").param("3", "IGNORE"), 200);
 
-        assertThat(scores.select("thead th").eachText()).hasSize(2);
-        assertThat(scores.select("tbody.party")).hasSize(6).allSatisfy(party -> {
-            assertThat(party.select("tr")).hasSize(1);
-            assertThat(party.select("th, td")).extracting(Element::className).containsExactly("party-name", "score");
-        });
-        Element greenHorizon = scores.selectFirst("tbody.party[data-party-id=2]");
+        List<Element> parties = scores.select("ol.party-scores > li.party");
+        assertThat(parties).hasSize(6).allSatisfy(party -> assertThat(party.children()).extracting(Element::className)
+                .containsExactly("party-rank", "party-name", "score"));
+        assertThat(parties).extracting(p -> p.selectFirst(".party-rank").text()).containsExactly("1", "2", "3", "4", "5", "6");
+        // The rank is decorative (the list itself is ordered); screen readers skip it.
+        assertThat(parties.get(0).selectFirst(".party-rank").attr("aria-hidden")).isEqualTo("true");
+        assertThat(scores.select("table, thead, tbody")).isEmpty();
+        Element greenHorizon = scores.selectFirst("li.party[data-party-id=2]");
         assertThat(greenHorizon.select(".party-name").text()).isEqualTo("Green Horizon");
         assertThat(greenHorizon.select(".score-value")).hasSize(1);
         assertThat(scores.select("[data-resolution-id], .resolution-name, .vote-count")).isEmpty();
