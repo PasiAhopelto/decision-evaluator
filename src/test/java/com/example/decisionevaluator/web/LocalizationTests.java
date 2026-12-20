@@ -61,26 +61,25 @@ class LocalizationTests {
         assertThat(page.select(".scores-hint").text()).startsWith("Choose Yes or No");
 
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "NO").cookie(english));
-        assertThat(scores.select("thead th").eachText())
-                .containsExactly("Party", "Score");
-        assertThat(scores.select("tbody.party[data-party-id=2] .score-value").text()).isEqualTo("50%");
+        // Each score is labelled for screen readers.
+        assertThat(scores.selectFirst("li.party .score .visually-hidden").text()).isEqualTo("Score:");
+        assertThat(scores.select("li.party[data-party-id=2] .score-value").text()).isEqualTo("50%");
     }
 
     @Test
     void scoreFragmentIsFinnishByDefault() throws Exception {
         Document scores = html(get("/ui/scores").param("1", "YES"));
 
-        assertThat(scores.select("thead th").eachText())
-                .containsExactly("Puolue", "Vastaavuus");
+        assertThat(scores.selectFirst("li.party .score .visually-hidden").text()).isEqualTo("Vastaavuus:");
         // Finnish percent format has a (non-breaking) space before %.
-        assertThat(scores.select("tbody.party[data-party-id=2] .score-value").text()).matches("50\\s%");
+        assertThat(scores.select("li.party[data-party-id=2] .score-value").text()).matches("50\\s%");
     }
 
     @Test
     void swedishScoreFragmentAndErrors() throws Exception {
         Cookie swedish = new Cookie("lang", "sv");
         Document scores = html(get("/ui/scores").param("1", "YES").param("2", "NO").cookie(swedish));
-        assertThat(scores.select("thead th").eachText()).containsExactly("Parti", "Matchning");
+        assertThat(scores.selectFirst("li.party .score .visually-hidden").text()).isEqualTo("Matchning:");
 
         String error = mockMvc.perform(get("/ui/scores").param("1", "MAYBE").cookie(swedish))
                 .andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString();
@@ -104,6 +103,6 @@ class LocalizationTests {
     @Test
     void langParameterIsNotTreatedAsAResolutionChoice() throws Exception {
         Document scores = html(get("/ui/scores").param("1", "YES").param("lang", "en"));
-        assertThat(scores.select("table").attr("data-preference-count")).isEqualTo("1");
+        assertThat(scores.select("ol.party-scores").attr("data-preference-count")).isEqualTo("1");
     }
 }

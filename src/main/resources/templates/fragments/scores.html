@@ -4,30 +4,24 @@
 
 <!--
     Party ranking, swapped into #scores on index.html. Without parties, a hint is shown instead.
-    One row per party: its name and score. (The per-resolution results, including vote counts, are in
-    the model but not shown.)
+    An ordered list, best match first: one card per party with its rank, name and score. (The
+    per-resolution results, including vote counts, are in the model but not shown.)
 -->
 <th:block th:fragment="scores">
     <p th:if="${parties == null}" class="scores-hint" th:text="#{scores.hint}">Valitse Kyllä tai Ei.</p>
-    <!-- Named by the "Parties" heading above it (index.html); no caption, so its top lines up with the cards. -->
-    <table th:if="${parties != null}" class="party-scores" aria-labelledby="parties-heading"
-           th:attr="data-preference-count=${preferenceCount}">
-        <thead>
-        <tr>
-            <th scope="col" class="party-name" th:text="#{scores.party}">Puolue</th>
-            <th scope="col" class="score" th:text="#{scores.score}">Vastaavuus</th>
-        </tr>
-        </thead>
-        <tbody th:each="party : ${parties}" class="party"
-               th:attr="data-party-id=${party.partyId},data-score=${party.score}">
-        <tr class="party-score">
-            <th scope="row" class="party-name" th:text="${party.partyName}">Party name</th>
+    <!-- Named by the "Parties" heading above it (index.html). -->
+    <ol th:if="${parties != null}" class="party-scores" aria-labelledby="parties-heading"
+        th:attr="data-preference-count=${preferenceCount}">
+        <li th:each="party, rank : ${parties}" class="party"
+            th:attr="data-party-id=${party.partyId},data-score=${party.score}">
+            <span class="party-rank" aria-hidden="true" th:text="${rank.count}">1</span>
+            <span class="party-name" th:text="${party.partyName}">Party name</span>
             <!-- --score (0..1) lets the stylesheet draw the score as a bar. -->
-            <td class="score" th:style="|--score: ${party.score}|"><span class="score-value"
-                th:text="${#numbers.formatPercent(party.score, 1, 0)}">50%</span></td>
-        </tr>
-        </tbody>
-    </table>
+            <span class="score" th:style="|--score: ${party.score}|"><span class="visually-hidden"
+                    th:text="|#{scores.score}:|">Vastaavuus:</span>
+                <span class="score-value" th:text="${#numbers.formatPercent(party.score, 1, 0)}">50 %</span></span>
+        </li>
+    </ol>
 </th:block>
 
 <!-- Shown in #scores when the request is invalid. -->

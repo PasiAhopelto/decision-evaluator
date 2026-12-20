@@ -135,7 +135,7 @@ caption {
     gap: 2.5rem;
 }
 
-/* Let grid items shrink below their content, so the wide table scrolls inside .scores. */
+/* Let grid items shrink below their content, so long content wraps instead of widening the page. */
 .main > * {
     min-width: 0;
 }
@@ -309,14 +309,6 @@ caption {
     transition: opacity 0.2s ease;
 }
 
-/*
- * Only the ranking table scrolls sideways (on narrow screens). Any overflow other than visible also
- * clips vertically, so the tilted hint and error notes are left unclipped.
- */
-.scores:has(.party-scores) {
-    overflow-x: auto;
-}
-
 /* While htmx fetches new scores (it adds .htmx-request to the form), fade the old ones. */
 .main:has(.preference-form.htmx-request) .scores {
     opacity: 0.45;
@@ -349,111 +341,124 @@ caption {
     content: "🙈 ";
 }
 
+/*
+ * Party ranking: one sticker card per party, like the resolution cards, with the score as a pill like
+ * the vote buttons. Font sizes match the selection side: the party name uses the description text size
+ * (1.1rem), the rank and score the vote pill size (1rem).
+ */
 .party-scores {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.party {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.8rem;
     background: var(--card);
     border: var(--border);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Header band. */
-.party-scores thead th {
-    padding: 0.6rem 0.75rem;
+/* Tilted the opposite way to the resolution cards beside them. */
+.party:nth-child(odd) {
+    transform: rotate(0.5deg);
+}
+
+.party:nth-child(even) {
+    transform: rotate(-0.6deg);
+}
+
+.party:hover {
+    transform: rotate(0deg) translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--ink);
+}
+
+.party-rank {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
     font-family: var(--font-display);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    text-align: left;
-    color: var(--card);
-    background-color: var(--grape);
+    font-size: 1rem;
+    font-weight: 700;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
 }
 
-.party-scores thead th:first-child {
-    border-top-left-radius: calc(var(--radius) - 3px);
-}
-
-.party-scores thead th:last-child {
-    border-top-right-radius: calc(var(--radius) - 3px);
-}
-
-/* One row per party, with a thick line above each. */
-.party > tr > * {
-    padding: 0.6rem 0.75rem;
-    vertical-align: middle;
-}
-
-.party > tr:first-child > * {
-    border-top: var(--border);
-}
-
-/*
- * Font sizes match the selection side: the party name uses the description text size (1.1rem), and
- * the score uses the size of the Yes / No / Ignore pills (1rem).
- */
-.party th.party-name {
-    border-right: 2px dashed var(--fog);
+.party-name {
+    flex: 1 1 auto;
+    min-width: 0;
     font-family: var(--font-display);
     font-size: 1.1rem;
     font-weight: 700;
-    text-align: left;
+    line-height: 1.2;
 }
 
-.party:last-of-type th.party-name {
-    border-bottom-left-radius: calc(var(--radius) - 3px);
-}
-
-.party:last-of-type > tr:last-child > td:last-child {
-    border-bottom-right-radius: calc(var(--radius) - 3px);
-}
-
-/* Medal colours for the top three parties. */
-.party:nth-of-type(1) th.party-name {
-    background-color: var(--sun);
-}
-
-.party:nth-of-type(1) th.party-name::after {
-    content: " 🏆";
-}
-
-.party:nth-of-type(2) th.party-name {
-    background-color: #e6f9ff;
-}
-
-.party:nth-of-type(3) th.party-name {
-    background-color: #ffe9e3;
-}
-
-/* Score as a big number on a fill bar; --score (0..1) is set by the template. */
-.party td.score {
-    width: 6rem;
-    border-right: 2px dashed var(--fog);
+/* Score as a pill with a fill bar, like a chosen vote button; --score (0..1) is set by the template. */
+.score {
+    flex: none;
+    width: 6.5rem;
 }
 
 .score-value {
     display: block;
-    padding: 0.2rem 0.6rem;
+    padding: 0.3rem 0.6rem;
     font-family: var(--font-display);
     font-size: 1rem;
     font-weight: 700;
     text-align: center;
-    border: 2px solid var(--ink);
+    border: var(--border);
     border-radius: 999px;
+    box-shadow: var(--shadow-small);
     background:
         linear-gradient(90deg, var(--mint) calc(var(--score, 0) * 100%), var(--paper) calc(var(--score, 0) * 100%));
 }
 
+/* Medal colours for the top three parties. */
+.party:nth-child(1) {
+    background: var(--sun);
+}
 
+.party:nth-child(1) .party-name::after {
+    content: " 🏆";
+}
+
+.party:nth-child(2) {
+    background: #e6f9ff;
+}
+
+.party:nth-child(3) {
+    background: #ffe9e3;
+}
+
+/* Text for screen readers only. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
 
 /* ---------- Wide screens (laptops and up): choices left, ranking pinned right ---------- */
 
 /*
  * The ranking sits next to the resolutions and stays in view (sticky) while the user scrolls through
- * them, so every choice visibly re-ranks the parties beside it. The header shrinks to one line and the
- * ranking table gets denser to fit its column. Narrower screens keep the stacked layout above.
+ * them, so every choice visibly re-ranks the parties beside it. The header shrinks to one line.
+ * Narrower screens keep the stacked layout above.
  */
 @media (min-width: 1100px) {
     body {
@@ -524,33 +529,6 @@ caption {
         margin-bottom: 0.5rem;
     }
 
-    .party-scores {
-        table-layout: fixed; /* the header widths below are binding */
-    }
-
-    /* The score column has a fixed width; the party name gets the rest of the row. */
-    .party-scores thead th {
-        padding: 0.45rem 0.5rem;
-        font-size: 0.72rem;
-        letter-spacing: 0.04em;
-    }
-
-    .party > tr > * {
-        padding: 0.3rem 0.5rem;
-    }
-
-    .party th.party-name {
-        line-height: 1.2;
-    }
-
-    .party-scores .score {
-        width: 6rem;
-    }
-
-    .score-value {
-        padding: 0.1rem 0.4rem;
-    }
-
     .scores {
         padding: 0.25rem 10px 12px 0.25rem; /* room for the 6px sticker shadow */
     }
@@ -573,6 +551,9 @@ a:focus-visible {
     .resolution,
     .resolution:nth-child(odd),
     .resolution:nth-child(even),
+    .party,
+    .party:nth-child(odd),
+    .party:nth-child(even),
     .site-title,
     .tagline,
     .scores-hint,
